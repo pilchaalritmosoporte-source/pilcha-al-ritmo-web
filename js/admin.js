@@ -187,8 +187,9 @@
     $("#shareLink").textContent = new URL("index.html", location.href).href.replace(/index\.html$/, "");
   }
   $("#saveSettings").addEventListener("click", async () => {
-    const wa = $("#sWa").value.replace(/\D/g, "");
-    if (wa.length < 10) return toast("Revisá el número de WhatsApp", true);
+    const wa = Store.normalizeWa($("#sWa").value);
+    if (wa.length < 12) return toast("Revisá el número de WhatsApp", true);
+    $("#sWa").value = wa;
     const next = { ...S.settings, whatsapp: wa, instagram: $("#sIg").value.trim().replace("@", ""), announcement: $("#sAnn").value.trim(),
       shippingSantaFe: parseInt($("#sShipSF").value.replace(/\D/g, "") || "0", 10), shippingOther: parseInt($("#sShipOther").value.replace(/\D/g, "") || "0", 10), transferInfo: $("#sTransfer").value.trim() };
     try { await Store.saveSettings(next); S.settings = next; toast("Ajustes guardados ✔"); }

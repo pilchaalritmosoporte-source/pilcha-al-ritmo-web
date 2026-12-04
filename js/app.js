@@ -229,7 +229,7 @@
       "¿Me confirmás disponibilidad? ¡Gracias!"
     ].filter((x) => x !== null).join("\n");
 
-    const num = String(state.settings.whatsapp).replace(/\D/g, "");
+    const num = Store.normalizeWa(state.settings.whatsapp);
     window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   }
 
@@ -254,7 +254,7 @@
     const s = state.settings;
     document.title = `${s.storeName} · Tu estilo, tu ritmo`;
     $("#adbar").textContent = s.announcement || ""; $("#adbar").classList.toggle("hidden", !s.announcement);
-    const num = String(s.whatsapp).replace(/\D/g, "");
+    const num = Store.normalizeWa(s.whatsapp);
     $("#footWa").href = `https://wa.me/${num}`;
     $("#footIg").href = `https://instagram.com/${String(s.instagram).replace("@", "")}`;
     reconcileCart(); saveCart();

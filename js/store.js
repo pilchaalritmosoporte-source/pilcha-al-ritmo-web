@@ -86,8 +86,20 @@
   /* ============================================================
      API pública
      ============================================================ */
+  // Deja el número listo para wa.me (Argentina: 549 + área + número, sin 0 ni 15).
+  // Acepta: 3425027112, 0342 15 502-7112, +54 9 342 502 7112, 5493425027112
+  function normalizeWa(raw) {
+    let d = String(raw || "").replace(/\D/g, "");
+    if (d.startsWith("549")) return d;
+    if (d.startsWith("54")) return "549" + d.slice(2);
+    d = d.replace(/^0+/, "");
+    d = d.replace(/^(\d{2,4})15(\d{6,8})$/, "$1$2"); // saca el 15 de celulares
+    return d.length === 10 ? "549" + d : d;
+  }
+
   const Store = {
     mode: hasSb ? "supabase" : "demo",
+    normalizeWa,
 
     async getProducts({ includeInactive = false } = {}) {
       if (sb) {
