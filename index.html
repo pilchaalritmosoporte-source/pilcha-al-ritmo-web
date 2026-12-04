@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pilcha al Ritmo · Tu estilo, tu ritmo</title>
+  <meta name="description" content="Indumentaria urbana. Envíos a todo el país. Pedí por WhatsApp.">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="adbar" id="adbar"></div>
+
+  <header class="header">
+    <img class="logo" src="assets/logo.png" alt="Pilcha al Ritmo">
+    <button class="cart-btn" id="openCart" aria-label="Ver mi pedido">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="badge-count hidden" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Tu estilo, <em>tu ritmo.</em></h1>
+      <p>Elegí tus prendas, armá el pedido y mandalo directo por WhatsApp. Sin vueltas.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="filters">
+      <div class="chips" id="catChips" aria-label="Categorías"></div>
+      <div class="chips-label">Mi talle</div>
+      <div class="chips" id="sizeChips" aria-label="Talles"></div>
+    </div>
+    <div class="grid" id="grid">
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>Pedidos y consultas por <a id="footWa" href="#">WhatsApp</a> · <a id="footIg" href="#">Instagram</a></p>
+    <p style="margin-top:6px">Envíos a todo el país</p>
+  </footer>
+
+  <button class="fab-cart" id="fab">
+    <span id="fabLabel">Ver mi pedido</span><span id="fabTotal"></span>
+  </button>
+
+  <!-- Hoja de producto -->
+  <div class="overlay" id="ov"></div>
+  <section class="sheet" id="productSheet" role="dialog" aria-modal="true" aria-label="Producto">
+    <div class="sheet-head"><span></span><button class="x" data-close aria-label="Cerrar">×</button></div>
+    <div class="sheet-body" id="productBody"></div>
+    <div class="sheet-foot"><button class="btn btn-red btn-block" id="addBtn" disabled>Elegí un talle</button></div>
+  </section>
+
+  <!-- Hoja de carrito -->
+  <section class="sheet" id="cartSheet" role="dialog" aria-modal="true" aria-label="Mi pedido">
+    <div class="sheet-head"><h2>Mi pedido</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+    <div class="sheet-body" id="cartBody"></div>
+    <div class="sheet-foot" id="cartFoot"></div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
