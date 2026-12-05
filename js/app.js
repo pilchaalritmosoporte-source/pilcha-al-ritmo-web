@@ -294,7 +294,7 @@
     const items = ((p && p.items) || []).filter((x) => x && x.image);
     if (!items.length) { $("#proof").classList.add("hidden"); return; }
     $("#proof").classList.remove("hidden");
-    $("#proofTitle").textContent = (p.title || "").trim() || "Envíos que ya llegaron";
+    $("#proofTitle").textContent = (p.title || "").trim() || "Nuestra comunidad vistiendo Pilcha al Ritmo";
     $("#proofSub").textContent = (p.text || "").trim();
     $("#proofSub").classList.toggle("hidden", !(p.text || "").trim());
     $("#proofTrack").innerHTML = items.map((x, i) => `<button class="proof-item" data-proof="${i}" aria-label="Ver foto${x.caption ? ": " + esc(x.caption) : ""}">
