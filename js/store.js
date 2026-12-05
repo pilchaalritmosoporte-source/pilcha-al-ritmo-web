@@ -22,7 +22,16 @@
     shippingSantaFe: 0,          // 0 = se coordina por WhatsApp
     shippingSantaFeNote: "Envío por Uber, se coordina según tu zona",
     shippingOther: 6000,          // tarifa fija resto del país
-    transferInfo: ""              // alias / CBU opcional
+    transferInfo: "",             // alias / CBU opcional
+    slides: [],                   // banners con imagen: [{ image, imageDesktop, link }]
+    banner: {                     // banner principal de la tienda (editable desde el panel)
+      image: "",                  // foto de fondo opcional; vacío = fondo de diseño
+      title1: "Tu estilo,",
+      title2: "tu ritmo.",
+      text: "Elegí tus prendas, armá el pedido y mandalo directo por WhatsApp. Sin vueltas.",
+      button: "Ver prendas",
+      trust: ["Envíos a todo el país", "Santa Fe por Uber", "Transferencia, MP o efectivo"]
+    }
   };
 
   /* ---------- helpers ---------- */
@@ -86,6 +95,10 @@
   /* ============================================================
      API pública
      ============================================================ */
+  // Mezcla lo guardado con los valores por defecto (también dentro del banner)
+  const withDefaults = (s = {}) => ({ ...DEFAULT_SETTINGS, ...s, banner: { ...DEFAULT_SETTINGS.banner, ...(s.banner || {}) } });
+  Object.defineProperty(window, "PILCHA_DEFAULT_BANNER", { value: DEFAULT_SETTINGS.banner });
+
   // Deja el número listo para wa.me (Argentina: 549 + área + número, sin 0 ni 15).
   // Acepta: 3425027112, 0342 15 502-7112, +54 9 342 502 7112, 5493425027112
   function normalizeWa(raw) {
@@ -169,9 +182,9 @@
     async getSettings() {
       if (sb) {
         const { data } = await sb.from("settings").select("data").eq("id", 1).maybeSingle();
-        return { ...DEFAULT_SETTINGS, ...(data ? data.data : {}) };
+        return withDefaults(data ? data.data : {});
       }
-      return { ...DEFAULT_SETTINGS, ...read(LS_S, {}) };
+      return withDefaults(read(LS_S, {}));
     },
 
     async saveSettings(s) {
@@ -184,8 +197,8 @@
     },
 
     // Devuelve una URL (Supabase) o un data URL (demo)
-    async uploadImage(file) {
-      const blob = await resizeImage(file);
+    async uploadImage(file, max = 1000, quality = 0.82) {
+      const blob = await resizeImage(file, max, quality);
       if (sb) {
         const path = `${uid()}.jpg`;
         const { error } = await sb.storage.from("products").upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000" });

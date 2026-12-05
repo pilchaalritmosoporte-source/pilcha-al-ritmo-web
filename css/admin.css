@@ -62,5 +62,29 @@ body.admin { padding-bottom: 90px; background: var(--bg-soft); }
 .login p { color: var(--muted); margin-bottom: 22px; font-size: 14px; }
 .login .field { text-align: left; }
 .sect-title { font-family: var(--font-title); font-size: 16px; margin: 20px 0 10px; }
+/* Banners con imagen */
+.slide-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px; margin-bottom: 10px; }
+.slide-card .sc-img { width: 100%; height: auto; max-height: 260px; object-fit: contain; background: #111; border-radius: 10px; display: block; }
+.slide-card .sc-row { display: flex; gap: 6px; margin-top: 8px; }
+.slide-card .sc-row .btn { flex: 1; min-height: 42px; padding: 8px; font-size: 13px; }
+.slide-card .sc-row .btn.sq { flex: 0 0 44px; font-size: 18px; }
+.slide-card .sc-desk { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.slide-card .sc-desk img { width: 84px; height: 32px; object-fit: cover; border-radius: 6px; background: #111; }
+.slide-card .sc-desk .btn { min-height: 38px; padding: 6px 10px; font-size: 13px; }
+.slide-card input { width: 100%; margin-top: 8px; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 10px; font-size: 16px; }
+.slide-card .sc-num { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+
+/* Vista previa del banner (misma estética que la tienda, en chico) */
+.banner-prev { position: relative; overflow: hidden; border-radius: 14px; background: #0a0a0a; color: #fff; text-align: center; padding: 22px 14px 16px; margin-bottom: 14px;
+  background-image: linear-gradient(115deg, transparent 0 62%, rgba(225,6,0,.55) 62.4% 63.4%, transparent 63.8%), linear-gradient(115deg, transparent 0 14%, rgba(225,6,0,.5) 14.3% 15%, transparent 15.4%); }
+.banner-prev.has-img { background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,.78)), var(--hero-img) center / cover no-repeat, #0a0a0a; }
+.bp-title { font-family: var(--font-title); font-weight: 700; font-size: 24px; line-height: 1; text-transform: uppercase; }
+.bp-title em { display: block; font-style: normal; text-shadow: 0 0 14px rgba(225,6,0,.9), 0 0 2px var(--red); }
+.bp-text { font-size: 12.5px; color: #d6d6d1; margin: 8px auto 0; max-width: 30ch; }
+.bp-btn { display: inline-block; margin-top: 10px; background: var(--red); border-radius: 8px; padding: 7px 16px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.bp-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+.bp-trust span { border: 1.5px solid var(--red); border-radius: 8px; padding: 5px 8px; font-size: 10px; font-weight: 700; text-transform: uppercase; background: rgba(0,0,0,.5); }
+.banner-img-actions { display: flex; gap: 8px; }
+.banner-img-actions .btn { flex: 1; min-height: 44px; padding: 10px; font-size: 14px; }
 .share-box { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-size: 14px; }
 .share-box code { display: block; margin: 8px 0; background: var(--bg); padding: 10px; border-radius: 8px; word-break: break-all; font-size: 13px; }

@@ -240,6 +240,73 @@
   $("#catChips").addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (!b) return; state.cat = b.dataset.cat; renderFilters(); renderGrid(); });
   $("#sizeChips").addEventListener("click", (e) => { const b = e.target.closest("[data-size]"); if (!b) return; state.size = b.dataset.size; renderFilters(); renderGrid(); });
 
+  /* ---------- banner principal (se edita desde el panel) ---------- */
+  function applyBanner(b) {
+    if (!b) return;
+    const t1 = (b.title1 || "").trim(), t2 = (b.title2 || "").trim();
+    $("#heroTitle").innerHTML = `${esc(t1)}${t2 ? `<em>${esc(t2)}</em>` : ""}`;
+    $("#heroTitle").classList.toggle("hidden", !t1 && !t2);
+    $("#heroText").textContent = (b.text || "").trim();
+    $("#heroText").classList.toggle("hidden", !(b.text || "").trim());
+    $("#heroBtn").textContent = (b.button || "").trim();
+    $("#heroBtn").classList.toggle("hidden", !(b.button || "").trim());
+    // Las 3 cajitas: se cambia solo el texto, el ícono queda. Vacía = se oculta.
+    const items = [...document.querySelectorAll("#heroTrust li")];
+    let shown = 0;
+    items.forEach((li, i) => {
+      const txt = ((b.trust || [])[i] || "").trim();
+      const node = [...li.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()) || li.appendChild(document.createTextNode(""));
+      node.textContent = " " + txt + " ";
+      li.classList.toggle("hidden", !txt);
+      if (txt) shown++;
+    });
+    const trust = $("#heroTrust");
+    trust.classList.toggle("hidden", shown === 0);
+    trust.classList.toggle("cols-1", shown === 1);
+    trust.classList.toggle("cols-2", shown === 2);
+    const hero = $("#hero");
+    if (b.image) { hero.style.setProperty("--hero-img", `url("${encodeURI(b.image)}")`); hero.classList.add("has-img"); }
+    else { hero.style.removeProperty("--hero-img"); hero.classList.remove("has-img"); }
+  }
+
+  /* ---------- banners con imagen (carrusel) ---------- */
+  // Solo links seguros: https://..., http://... o anclas internas (#catalogo)
+  const safeLink = (u) => { u = String(u || "").trim(); return /^(https?:\/\/|#)/i.test(u) ? u : ""; };
+
+  function applySlides(slides) {
+    slides = (slides || []).filter((x) => x && x.image);
+    const slider = $("#slider"), track = $("#slides"), dots = $("#dots");
+    if (!slides.length) { slider.classList.add("hidden"); return; }
+    $("#hero").classList.add("hidden"); // con banners de imagen, el de texto no se muestra
+    slider.classList.remove("hidden");
+    track.innerHTML = slides.map((s, i) => {
+      const img = `<picture>${s.imageDesktop ? `<source media="(min-width: 768px)" srcset="${esc(s.imageDesktop)}">` : ""}<img src="${esc(s.image)}" alt="Banner ${i + 1} de ${slides.length}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></picture>`;
+      const link = safeLink(s.link);
+      const ext = /^https?:/i.test(link);
+      return link ? `<a class="slide" href="${esc(link)}" ${ext ? 'target="_blank" rel="noopener"' : ""}>${img}</a>` : `<div class="slide">${img}</div>`;
+    }).join("");
+    dots.innerHTML = slides.map((_, i) => `<button role="tab" aria-label="Banner ${i + 1}" data-dot="${i}"></button>`).join("");
+    dots.classList.toggle("hidden", slides.length < 2);
+
+    const go = (i) => track.scrollTo({ left: i * track.clientWidth });
+    const current = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    const paint = () => { const c = current(); dots.querySelectorAll("button").forEach((d, i) => { d.classList.toggle("on", i === c); d.setAttribute("aria-selected", i === c); }); };
+    track.addEventListener("scroll", () => requestAnimationFrame(paint), { passive: true });
+    dots.addEventListener("click", (e) => { const d = e.target.closest("[data-dot]"); if (d) { go(+d.dataset.dot); restart(); } });
+    paint();
+
+    // Pasa solo cada 5 s; se frena si la persona lo toca o si no se ve la pestaña
+    let timer;
+    const restart = () => {
+      clearInterval(timer);
+      if (slides.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      timer = setInterval(() => { if (!document.hidden) go((current() + 1) % slides.length); }, 5000);
+    };
+    track.addEventListener("pointerdown", restart);
+    track.addEventListener("touchstart", restart, { passive: true });
+    restart();
+  }
+
   /* ---------- arranque ---------- */
   async function init() {
     loadCart();
@@ -257,6 +324,8 @@
     const ann = esc((s.announcement || "").trim());
     $("#adbar").innerHTML = ann ? `<div class="track">${`<span>${ann}</span>`.repeat(4)}</div>` : "";
     $("#adbar").classList.toggle("hidden", !ann);
+    applyBanner(s.banner);
+    applySlides(s.slides);
     const num = Store.normalizeWa(s.whatsapp);
     $("#footWa").href = `https://wa.me/${num}`;
     $("#footIg").href = `https://instagram.com/${String(s.instagram).replace("@", "")}`;

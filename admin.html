@@ -37,6 +37,40 @@
 
     <!-- Ajustes -->
     <main class="a-wrap hidden" id="tabSettings">
+      <div class="sect-title">Banners con imagen</div>
+      <p class="hint" style="margin-bottom:10px">Subí la imagen que quieras (con tus textos, precios, promos) y se muestra entera arriba de la tienda. Si cargás varias, pasan solas como en Tienda Nube.</p>
+      <div id="slideList"></div>
+      <label class="btn btn-red btn-block" for="slFile" id="slAdd">+ Agregar banner</label>
+      <input type="file" id="slFile" accept="image/*" class="hidden">
+      <input type="file" id="slFileDesk" accept="image/*" class="hidden">
+      <span class="hint" style="display:block;margin:8px 0 4px">Medida ideal para celular: 1080 × 1350 px (vertical) o 1080 × 1080 (cuadrada). Para computadora (opcional): 1920 × 700 px. Sin logos de marcas.</span>
+      <span class="hint" style="display:block">Si hay banners con imagen, el banner de texto de abajo no se muestra.</span>
+
+      <div class="sect-title">Banner de texto <small style="font-weight:400;color:var(--muted)">(se usa si no hay imágenes)</small></div>
+      <div class="banner-prev" id="bPrev" aria-label="Vista previa del banner">
+        <div class="bp-title" id="bpTitle"></div>
+        <div class="bp-text" id="bpText"></div>
+        <span class="bp-btn" id="bpBtn"></span>
+        <div class="bp-trust" id="bpTrust"></div>
+      </div>
+      <div class="field"><label>Foto de fondo (opcional)</label>
+        <div class="banner-img-actions">
+          <label class="btn btn-ghost" for="bFile">Elegir foto</label>
+          <button type="button" class="btn btn-danger hidden" id="bImgRemove">Quitar foto</button>
+        </div>
+        <input type="file" id="bFile" accept="image/*" class="hidden">
+        <span class="hint">Mejor una foto horizontal. Se oscurece sola para que se lean las letras. Sin logos de marcas.</span>
+      </div>
+      <div class="field"><label for="bT1">Título (línea blanca)</label><input id="bT1" maxlength="40"></div>
+      <div class="field"><label for="bT2">Título (línea que brilla en rojo)</label><input id="bT2" maxlength="40"></div>
+      <div class="field"><label for="bText">Texto debajo del título</label><textarea id="bText" maxlength="160"></textarea></div>
+      <div class="field"><label for="bBtn">Texto del botón</label><input id="bBtn" maxlength="24"></div>
+      <div class="field"><label>Las 3 cajitas (dejá una vacía para ocultarla)</label>
+        <input id="bTr0" maxlength="34" style="margin-bottom:8px"><input id="bTr1" maxlength="34" style="margin-bottom:8px"><input id="bTr2" maxlength="34">
+      </div>
+      <button type="button" class="btn btn-ghost btn-block" id="bReset" style="margin-bottom:6px">Volver al banner original</button>
+      <span class="hint" style="display:block;margin-bottom:6px">Los cambios del banner se publican al tocar “Guardar ajustes”, abajo de todo.</span>
+
       <div class="sect-title">WhatsApp y redes</div>
       <div class="field"><label for="sWa">Número de WhatsApp que recibe los pedidos</label><input id="sWa" inputmode="numeric" placeholder="5493425551234"><span class="hint">Con código de país, sin +, sin 0 ni 15. Ej: 54 9 342 555 1234 → 5493425551234</span></div>
       <div class="field"><label for="sIg">Instagram (usuario)</label><input id="sIg" placeholder="pilchaalritmo"></div>

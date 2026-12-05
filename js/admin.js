@@ -185,13 +185,102 @@
     $("#sWa").value = s.whatsapp; $("#sIg").value = s.instagram; $("#sAnn").value = s.announcement;
     $("#sShipSF").value = s.shippingSantaFe; $("#sShipOther").value = s.shippingOther; $("#sTransfer").value = s.transferInfo;
     $("#shareLink").textContent = new URL("index.html", location.href).href.replace(/index\.html$/, "");
+    fillBanner(s.banner);
+    slides = (s.slides || []).map((x) => ({ ...x }));
+    drawSlides();
   }
+
+  /* ---------- banners con imagen ---------- */
+  let slides = [], deskTarget = -1;
+  const MAX_SLIDES = 6;
+  function drawSlides() {
+    $("#slideList").innerHTML = slides.map((s, i) => `
+      <div class="slide-card">
+        <div class="sc-num">Banner ${i + 1}${i === 0 ? " · se ve primero" : ""}</div>
+        <img class="sc-img" src="${esc(s.image)}" alt="">
+        <div class="sc-desk">${s.imageDesktop ? `<img src="${esc(s.imageDesktop)}" alt=""><span style="flex:1">Versión compu</span><button type="button" class="btn btn-ghost" data-deskrm="${i}">Quitar</button>`
+          : `<span style="flex:1">Versión para computadora (opcional)</span><button type="button" class="btn btn-ghost" data-desk="${i}">Subir</button>`}</div>
+        <input data-link="${i}" value="${esc(s.link || "")}" placeholder="Link al tocar (opcional): #catalogo o https://…" inputmode="url">
+        <div class="sc-row">
+          <button type="button" class="btn btn-ghost sq" data-up="${i}" ${i === 0 ? "disabled" : ""} aria-label="Subir">↑</button>
+          <button type="button" class="btn btn-ghost sq" data-down="${i}" ${i === slides.length - 1 ? "disabled" : ""} aria-label="Bajar">↓</button>
+          <button type="button" class="btn btn-danger" data-slrm="${i}">Quitar banner</button>
+        </div>
+      </div>`).join("");
+    $("#slAdd").classList.toggle("hidden", slides.length >= MAX_SLIDES);
+  }
+  $("#slideList").addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    const d = t.dataset;
+    if (d.up) { const i = +d.up; [slides[i - 1], slides[i]] = [slides[i], slides[i - 1]]; }
+    else if (d.down) { const i = +d.down; [slides[i + 1], slides[i]] = [slides[i], slides[i + 1]]; }
+    else if (d.slrm) { if (!confirm("¿Quitar este banner?")) return; slides.splice(+d.slrm, 1); }
+    else if (d.desk) { deskTarget = +d.desk; $("#slFileDesk").click(); return; }
+    else if (d.deskrm) { delete slides[+d.deskrm].imageDesktop; }
+    else return;
+    drawSlides();
+  });
+  $("#slideList").addEventListener("input", (e) => { const l = e.target.closest("[data-link]"); if (l) slides[+l.dataset.link].link = l.value.trim(); });
+  async function uploadBannerImage(file) {
+    toast("Subiendo imagen…");
+    const url = await Store.uploadImage(file, 1920, 0.88);
+    toast("Imagen lista. Tocá “Guardar ajustes” para publicarla");
+    return url;
+  }
+  $("#slFile").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try { slides.push({ image: await uploadBannerImage(f), link: "" }); drawSlides(); }
+    catch (err) { console.error(err); toast("No se pudo subir la imagen", true); }
+  });
+  $("#slFileDesk").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f || deskTarget < 0) return;
+    try { slides[deskTarget].imageDesktop = await uploadBannerImage(f); drawSlides(); }
+    catch (err) { console.error(err); toast("No se pudo subir la imagen", true); }
+  });
+
+  /* ---------- banner principal ---------- */
+  const BANNER_FIELDS = ["#bT1", "#bT2", "#bText", "#bBtn", "#bTr0", "#bTr1", "#bTr2"];
+  let bannerImage = "";
+  function fillBanner(b) {
+    b = b || window.PILCHA_DEFAULT_BANNER;
+    $("#bT1").value = b.title1 || ""; $("#bT2").value = b.title2 || ""; $("#bText").value = b.text || ""; $("#bBtn").value = b.button || "";
+    [0, 1, 2].forEach((i) => ($(`#bTr${i}`).value = (b.trust || [])[i] || ""));
+    bannerImage = b.image || "";
+    drawBannerPreview();
+  }
+  function readBanner() {
+    return { image: bannerImage, title1: $("#bT1").value.trim(), title2: $("#bT2").value.trim(), text: $("#bText").value.trim(),
+      button: $("#bBtn").value.trim(), trust: [0, 1, 2].map((i) => $(`#bTr${i}`).value.trim()) };
+  }
+  function drawBannerPreview() {
+    const b = readBanner(), prev = $("#bPrev");
+    $("#bpTitle").innerHTML = `${esc(b.title1)}${b.title2 ? `<em>${esc(b.title2)}</em>` : ""}`;
+    $("#bpText").textContent = b.text;
+    $("#bpBtn").textContent = b.button; $("#bpBtn").classList.toggle("hidden", !b.button);
+    $("#bpTrust").innerHTML = b.trust.filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join("");
+    if (b.image) { prev.style.setProperty("--hero-img", `url("${encodeURI(b.image)}")`); prev.classList.add("has-img"); }
+    else { prev.style.removeProperty("--hero-img"); prev.classList.remove("has-img"); }
+    $("#bImgRemove").classList.toggle("hidden", !b.image);
+  }
+  BANNER_FIELDS.forEach((s) => $(s).addEventListener("input", drawBannerPreview));
+  $("#bFile").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    toast("Subiendo foto…");
+    try { bannerImage = await Store.uploadImage(f, 1600); drawBannerPreview(); toast("Foto lista. Tocá “Guardar ajustes” para publicarla"); }
+    catch (err) { console.error(err); toast("No se pudo subir la foto", true); }
+  });
+  $("#bImgRemove").addEventListener("click", () => { bannerImage = ""; drawBannerPreview(); });
+  $("#bReset").addEventListener("click", () => {
+    if (!confirm("¿Volver al banner original? Se pierden los textos y la foto que pusiste (al guardar).")) return;
+    fillBanner(window.PILCHA_DEFAULT_BANNER);
+  });
   $("#saveSettings").addEventListener("click", async () => {
     const wa = Store.normalizeWa($("#sWa").value);
     if (wa.length < 12) return toast("Revisá el número de WhatsApp", true);
     $("#sWa").value = wa;
     const next = { ...S.settings, whatsapp: wa, instagram: $("#sIg").value.trim().replace("@", ""), announcement: $("#sAnn").value.trim(),
-      shippingSantaFe: parseInt($("#sShipSF").value.replace(/\D/g, "") || "0", 10), shippingOther: parseInt($("#sShipOther").value.replace(/\D/g, "") || "0", 10), transferInfo: $("#sTransfer").value.trim() };
+      shippingSantaFe: parseInt($("#sShipSF").value.replace(/\D/g, "") || "0", 10), shippingOther: parseInt($("#sShipOther").value.replace(/\D/g, "") || "0", 10), transferInfo: $("#sTransfer").value.trim(), banner: readBanner(), slides: slides.filter((x) => x.image) };
     try { await Store.saveSettings(next); S.settings = next; toast("Ajustes guardados ✔"); }
     catch (err) { toast("No se pudo guardar", true); }
   });
