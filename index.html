@@ -5,28 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pilcha al Ritmo · Tu estilo, tu ritmo</title>
   <meta name="description" content="Indumentaria urbana. Envíos a todo el país. Pedí por WhatsApp.">
-  <meta name="theme-color" content="#0d0d0d">
+  <meta property="og:title" content="Pilcha al Ritmo · Tu estilo, tu ritmo">
+  <meta property="og:description" content="Indumentaria urbana. Envíos a todo el país. Armá tu pedido y mandalo por WhatsApp.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#e10600">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <div class="adbar" id="adbar"></div>
 
   <header class="header">
+    <a class="icon-btn" href="#catalogo" aria-label="Ir al catálogo y categorías">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h16"/></svg>
+    </a>
     <img class="logo" src="assets/logo.png" alt="Pilcha al Ritmo">
-    <button class="cart-btn" id="openCart" aria-label="Ver mi pedido">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+    <button class="icon-btn cart-btn" id="openCart" aria-label="Ver mi pedido">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
       <span class="badge-count hidden" id="cartCount">0</span>
     </button>
   </header>
 
   <section class="hero">
-    <div class="container">
-      <h1>Tu estilo, <em>tu ritmo.</em></h1>
-      <p>Elegí tus prendas, armá el pedido y mandalo directo por WhatsApp. Sin vueltas.</p>
-    </div>
+    <h1>Tu estilo,<em>tu ritmo.</em></h1>
+    <p>Elegí tus prendas, armá el pedido y mandalo directo por WhatsApp. Sin vueltas.</p>
+    <a class="btn btn-red" href="#catalogo">Ver prendas</a>
+    <ul class="trust" aria-label="Cómo comprar">
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
+        Envíos a todo el país
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 0 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        Santa Fe por Uber
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
+        Transferencia, MP o efectivo
+      </li>
+    </ul>
   </section>
 
   <main class="container">
+    <h2 class="section-title" id="catalogo">Catálogo</h2>
     <div class="filters">
       <div class="chips" id="catChips" aria-label="Categorías"></div>
       <div class="chips-label">Mi talle</div>
@@ -38,8 +58,10 @@
   </main>
 
   <footer class="footer">
+    <img class="f-logo" src="assets/logo.png" alt="Pilcha al Ritmo">
     <p>Pedidos y consultas por <a id="footWa" href="#">WhatsApp</a> · <a id="footIg" href="#">Instagram</a></p>
-    <p style="margin-top:6px">Envíos a todo el país</p>
+    <div class="pay"><span>Transferencia</span><span>Mercado Pago</span><span>Efectivo en Santa Fe</span></div>
+    <p>Envíos a todo el país · Santa Fe por Uber</p>
   </footer>
 
   <button class="fab-cart" id="fab">
@@ -61,7 +83,7 @@
     <div class="sheet-foot" id="cartFoot"></div>
   </section>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>

@@ -253,7 +253,10 @@
     }
     const s = state.settings;
     document.title = `${s.storeName} · Tu estilo, tu ritmo`;
-    $("#adbar").textContent = s.announcement || ""; $("#adbar").classList.toggle("hidden", !s.announcement);
+    // Texto corrido: se repite 4 veces y la animación se mueve la mitad (-50%), sin saltos
+    const ann = esc((s.announcement || "").trim());
+    $("#adbar").innerHTML = ann ? `<div class="track">${`<span>${ann}</span>`.repeat(4)}</div>` : "";
+    $("#adbar").classList.toggle("hidden", !ann);
     const num = Store.normalizeWa(s.whatsapp);
     $("#footWa").href = `https://wa.me/${num}`;
     $("#footIg").href = `https://instagram.com/${String(s.instagram).replace("@", "")}`;
