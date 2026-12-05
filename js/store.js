@@ -23,6 +23,7 @@
     shippingSantaFeNote: "Envío por Uber, se coordina según tu zona",
     shippingOther: 6000,          // tarifa fija resto del país
     transferInfo: "",             // alias / CBU opcional
+    proof: { title: "Envíos que ya llegaron", text: "Fotos que nos mandan los clientes cuando reciben su pedido.", items: [] }, // items: [{ image, caption }]
     slides: [],                   // banners con imagen: [{ image, imageDesktop, link }]
     banner: {                     // banner principal de la tienda (editable desde el panel)
       image: "",                  // foto de fondo opcional; vacío = fondo de diseño
@@ -96,7 +97,7 @@
      API pública
      ============================================================ */
   // Mezcla lo guardado con los valores por defecto (también dentro del banner)
-  const withDefaults = (s = {}) => ({ ...DEFAULT_SETTINGS, ...s, banner: { ...DEFAULT_SETTINGS.banner, ...(s.banner || {}) } });
+  const withDefaults = (s = {}) => ({ ...DEFAULT_SETTINGS, ...s, banner: { ...DEFAULT_SETTINGS.banner, ...(s.banner || {}) }, proof: { ...DEFAULT_SETTINGS.proof, ...(s.proof || {}) } });
   Object.defineProperty(window, "PILCHA_DEFAULT_BANNER", { value: DEFAULT_SETTINGS.banner });
 
   // Deja el número listo para wa.me (Argentina: 549 + área + número, sin 0 ni 15).

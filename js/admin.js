@@ -187,8 +187,50 @@
     $("#shareLink").textContent = new URL("index.html", location.href).href.replace(/index\.html$/, "");
     fillBanner(s.banner);
     slides = (s.slides || []).map((x) => ({ ...x }));
+    proof = { ...(s.proof || {}), items: ((s.proof && s.proof.items) || []).map((x) => ({ ...x })) };
+    $("#pfTitle").value = proof.title || ""; $("#pfText").value = proof.text || "";
+    drawProof();
     drawSlides();
   }
+
+  /* ---------- envíos que llegaron ---------- */
+  let proof = { items: [] }, proofTimer;
+  const MAX_PROOF = 12;
+  function drawProof() {
+    const it = proof.items;
+    $("#proofList").innerHTML = it.map((x, i) => `<div class="pf-card">
+      <img src="${esc(x.image)}" alt="">
+      <input data-pfcap="${i}" value="${esc(x.caption || "")}" placeholder="Ej: Llegó a Córdoba" maxlength="40">
+      <div class="pf-row"><button type="button" data-pfup="${i}" ${i === 0 ? "disabled" : ""} aria-label="Mover antes">←</button><button type="button" data-pfdown="${i}" ${i === it.length - 1 ? "disabled" : ""} aria-label="Mover después">→</button><button type="button" class="rm" data-pfrm="${i}" aria-label="Quitar foto">🗑</button></div>
+    </div>`).join("");
+    $("#pfAdd").classList.toggle("hidden", it.length >= MAX_PROOF);
+  }
+  async function persistProof(msg) {
+    proof.title = $("#pfTitle").value.trim(); proof.text = $("#pfText").value.trim();
+    const next = { ...S.settings, proof: { title: proof.title, text: proof.text, items: proof.items.filter((x) => x.image) } };
+    try { await Store.saveSettings(next); S.settings = next; if (msg) toast(msg + " · ya se ve en la tienda"); }
+    catch (err) { console.error(err); toast("No se pudo guardar. Revisá la conexión y probá de nuevo", true); }
+  }
+  const persistProofLater = (msg) => { clearTimeout(proofTimer); proofTimer = setTimeout(() => persistProof(msg), 900); };
+  ["#pfTitle", "#pfText"].forEach((sel) => $(sel).addEventListener("input", () => persistProofLater("Texto guardado ✔")));
+  $("#proofList").addEventListener("input", (e) => { const c = e.target.closest("[data-pfcap]"); if (!c) return; proof.items[+c.dataset.pfcap].caption = c.value.trim(); persistProofLater("Texto guardado ✔"); });
+  $("#proofList").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return; const d = b.dataset, it = proof.items;
+    if (d.pfup) { const i = +d.pfup; [it[i - 1], it[i]] = [it[i], it[i - 1]]; }
+    else if (d.pfdown) { const i = +d.pfdown; [it[i + 1], it[i]] = [it[i], it[i + 1]]; }
+    else if (d.pfrm) { if (!confirm("¿Quitar esta foto?")) return; it.splice(+d.pfrm, 1); }
+    else return;
+    drawProof(); persistProof(d.pfrm ? "Foto quitada ✔" : "Orden guardado ✔");
+  });
+  $("#pfFile").addEventListener("change", async (e) => {
+    const files = [...e.target.files].slice(0, MAX_PROOF - proof.items.length); e.target.value = "";
+    if (!files.length) return;
+    toast(files.length > 1 ? `Subiendo ${files.length} fotos…` : "Subiendo foto…");
+    try {
+      for (const f of files) { proof.items.push({ image: await Store.uploadImage(f, 1200), caption: "" }); drawProof(); }
+      await persistProof(files.length > 1 ? "Fotos publicadas ✔" : "Foto publicada ✔");
+    } catch (err) { console.error(err); toast("No se pudo subir la foto", true); }
+  });
 
   /* ---------- banners con imagen ---------- */
   let slides = [], deskTarget = -1;
@@ -229,7 +271,7 @@
   });
   // Los banners se guardan solos (no dependen del botón "Guardar ajustes")
   async function persistSlides(msg) {
-    const next = { ...S.settings, slides: slides.filter((x) => x.image) };
+    const next = { ...S.settings, slides: slides.filter((x) => x.image), proof: { title: $("#pfTitle").value.trim(), text: $("#pfText").value.trim(), items: proof.items.filter((x) => x.image) } };
     try { await Store.saveSettings(next); S.settings = next; toast(msg + " · ya se ve en la tienda"); }
     catch (err) { console.error(err); toast("No se pudo guardar el banner. Revisá la conexión y probá de nuevo", true); }
   }

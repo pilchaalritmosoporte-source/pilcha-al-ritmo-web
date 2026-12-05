@@ -199,6 +199,21 @@ a { color: inherit; }
 .fab-cart.show { transform: translateY(0); }
 
 /* ---------- pie ---------- */
+/* ---------- envíos que llegaron ---------- */
+.proof { padding: 6px 0 34px; }
+.proof-sub { text-align: center; color: var(--muted); font-size: 14px; margin: 2px 16px 14px; }
+.proof-track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; padding: 0 16px 6px; scrollbar-width: none; }
+.proof-track::-webkit-scrollbar { display: none; }
+.proof-item { flex: 0 0 auto; width: min(62vw, 240px); scroll-snap-align: start; text-align: left; }
+.proof-item img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; background: #e9e7e1; display: block; }
+.proof-item span { display: block; font-size: 13px; font-weight: 600; margin-top: 6px; }
+@media (min-width: 900px) { .proof-track { justify-content: center; flex-wrap: wrap; } .proof-item { width: 220px; } }
+.proof-ig { display: flex; width: fit-content; margin: 16px auto 0; }
+.proof-ig.hidden { display: none; }
+.photo-sheet .sheet-body { padding-bottom: 22px; }
+.photo-sheet img { width: 100%; height: auto; max-height: 76dvh; object-fit: contain; border-radius: 12px; background: #111; }
+.photo-sheet .sheet-head span { font-weight: 600; }
+
 .footer { background: var(--ink); color: #c4c4be; text-align: center; padding: 30px 16px 110px; font-size: 13.5px; border-top: 3px solid var(--red); }
 .footer .f-logo { height: 44px; margin: 0 auto 14px; }
 .footer a { color: #fff; font-weight: 600; }

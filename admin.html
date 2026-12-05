@@ -71,6 +71,15 @@
       <button type="button" class="btn btn-ghost btn-block" id="bReset" style="margin-bottom:6px">Volver al banner original</button>
       <span class="hint" style="display:block;margin-bottom:6px">Los cambios del banner se publican al tocar “Guardar ajustes”, abajo de todo.</span>
 
+      <div class="sect-title">Envíos que llegaron</div>
+      <p class="hint" style="margin-bottom:10px">Fotos o capturas de Instagram de clientes que recibieron su pedido. Se muestran abajo de todo en la tienda. Se guardan solas.</p>
+      <div class="field"><label for="pfTitle">Título de la sección</label><input id="pfTitle" maxlength="40"></div>
+      <div class="field"><label for="pfText">Texto debajo (opcional)</label><input id="pfText" maxlength="120"></div>
+      <div class="proof-grid" id="proofList"></div>
+      <label class="btn btn-red btn-block" for="pfFile" id="pfAdd">+ Agregar fotos</label>
+      <input type="file" id="pfFile" accept="image/*" multiple class="hidden">
+      <span class="hint" style="display:block;margin-top:8px">Antes de subir una captura, tapá direcciones, teléfonos y apellidos, y usala solo si el cliente está de acuerdo.</span>
+
       <div class="sect-title">WhatsApp y redes</div>
       <div class="field"><label for="sWa">Número de WhatsApp que recibe los pedidos</label><input id="sWa" inputmode="numeric" placeholder="5493425551234"><span class="hint">Con código de país, sin +, sin 0 ni 15. Ej: 54 9 342 555 1234 → 5493425551234</span></div>
       <div class="field"><label for="sIg">Instagram (usuario)</label><input id="sIg" placeholder="pilchaalritmo"></div>

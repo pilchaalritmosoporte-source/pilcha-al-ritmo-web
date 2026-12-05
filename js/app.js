@@ -289,6 +289,28 @@
     else { hero.style.removeProperty("--hero-img"); hero.classList.remove("has-img"); }
   }
 
+  /* ---------- envíos que llegaron ---------- */
+  function applyProof(p, ig) {
+    const items = ((p && p.items) || []).filter((x) => x && x.image);
+    if (!items.length) { $("#proof").classList.add("hidden"); return; }
+    $("#proof").classList.remove("hidden");
+    $("#proofTitle").textContent = (p.title || "").trim() || "Envíos que ya llegaron";
+    $("#proofSub").textContent = (p.text || "").trim();
+    $("#proofSub").classList.toggle("hidden", !(p.text || "").trim());
+    $("#proofTrack").innerHTML = items.map((x, i) => `<button class="proof-item" data-proof="${i}" aria-label="Ver foto${x.caption ? ": " + esc(x.caption) : ""}">
+      <img src="${esc(x.image)}" alt="${esc(x.caption || "Envío recibido por un cliente")}" loading="lazy">${x.caption ? `<span>${esc(x.caption)}</span>` : ""}</button>`).join("");
+    const user = String(ig || "").replace("@", "").trim();
+    $("#proofIg").classList.toggle("hidden", !user);
+    if (user) $("#proofIg").href = `https://instagram.com/${encodeURIComponent(user)}`;
+    $("#proofTrack").onclick = (e) => {
+      const b = e.target.closest("[data-proof]"); if (!b) return;
+      const x = items[+b.dataset.proof];
+      $("#photoBig").src = x.image; $("#photoBig").alt = x.caption || "Envío recibido por un cliente";
+      $("#photoCap").textContent = x.caption || "";
+      openSheet($("#photoSheet"));
+    };
+  }
+
   /* ---------- banners con imagen (carrusel) ---------- */
   // Solo links seguros: https://..., http://... o anclas internas (#catalogo)
   const safeLink = (u) => { u = String(u || "").trim(); return /^(https?:\/\/|#)/i.test(u) ? u : ""; };
@@ -346,6 +368,7 @@
     $("#adbar").classList.toggle("hidden", !ann);
     applyBanner(s.banner);
     applySlides(s.slides);
+    applyProof(s.proof, s.instagram);
     const num = Store.normalizeWa(s.whatsapp);
     $("#footWa").href = `https://wa.me/${num}`;
     $("#footIg").href = `https://instagram.com/${String(s.instagram).replace("@", "")}`;
