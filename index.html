@@ -15,9 +15,10 @@
   <div class="adbar" id="adbar"></div>
 
   <header class="header">
-    <a class="icon-btn" href="#catalogo" aria-label="Ir al catálogo y categorías">
+    <button class="icon-btn" id="openMenu" aria-label="Abrir menú: categorías y talles" aria-controls="menuDrawer">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h16"/></svg>
-    </a>
+      <span class="menu-dot hidden" id="menuDot" aria-hidden="true"></span>
+    </button>
     <img class="logo" src="assets/logo.png" alt="Pilcha al Ritmo">
     <button class="icon-btn cart-btn" id="openCart" aria-label="Ver mi pedido">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
@@ -53,11 +54,8 @@
 
   <main class="container">
     <h2 class="section-title" id="catalogo">Catálogo</h2>
-    <div class="filters">
-      <div class="chips" id="catChips" aria-label="Categorías"></div>
-      <div class="chips-label">Mi talle</div>
-      <div class="chips" id="sizeChips" aria-label="Talles"></div>
-    </div>
+    <!-- Filtros activos (los filtros en sí están en el menú de las 3 rayitas) -->
+    <div class="active-filters hidden" id="activeFilters"></div>
     <div class="grid" id="grid">
       <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
     </div>
@@ -87,6 +85,21 @@
     <div class="sheet-head"><h2>Mi pedido</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
     <div class="sheet-body" id="cartBody"></div>
     <div class="sheet-foot" id="cartFoot"></div>
+  </section>
+
+  <!-- Menú lateral (3 rayitas): categorías y talles -->
+  <section class="sheet drawer" id="menuDrawer" role="dialog" aria-modal="true" aria-label="Menú">
+    <div class="sheet-head"><h2>Menú</h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+    <div class="sheet-body">
+      <div class="drawer-label">Categorías</div>
+      <div class="chips" id="catChips" aria-label="Categorías"></div>
+      <div class="drawer-label">Mi talle</div>
+      <div class="chips" id="sizeChips" aria-label="Talles"></div>
+      <div class="drawer-links">
+        <a id="menuWa" href="#" target="_blank" rel="noopener">Consultas por WhatsApp</a>
+        <a id="menuIg" href="#" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -78,6 +78,13 @@
     state.products.forEach((p) => Object.entries(p.sizes).forEach(([s, q]) => q > 0 && sizes.add(s)));
     const list = ["Todos", ...[...sizes].sort(sizeSort)];
     $("#sizeChips").innerHTML = list.map((s) => `<button class="chip ${s === state.size ? "on" : ""}" data-size="${esc(s)}">${esc(s)}</button>`).join("");
+    const af = [];
+    if (state.cat !== "Todo") af.push(`<button class="af-chip" data-af="cat" aria-label="Quitar filtro ${esc(state.cat)}">${esc(state.cat)} <span aria-hidden="true">✕</span></button>`);
+    if (state.size !== "Todos") af.push(`<button class="af-chip" data-af="size" aria-label="Quitar filtro talle ${esc(state.size)}">Talle ${esc(state.size)} <span aria-hidden="true">✕</span></button>`);
+    if (af.length > 1) af.push(`<button class="af-clear" data-af="all">Ver todo</button>`);
+    $("#activeFilters").innerHTML = af.join("");
+    $("#activeFilters").classList.toggle("hidden", !af.length);
+    $("#menuDot").classList.toggle("hidden", !af.length);
   }
 
   function renderGrid() {
@@ -237,8 +244,21 @@
   $("#openCart").addEventListener("click", () => { renderCart(); openSheet($("#cartSheet")); });
   $("#fab").addEventListener("click", () => { renderCart(); openSheet($("#cartSheet")); });
   $("#grid").addEventListener("click", (e) => { const c = e.target.closest(".card"); if (c) openProduct(c.dataset.id); });
-  $("#catChips").addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (!b) return; state.cat = b.dataset.cat; renderFilters(); renderGrid(); });
-  $("#sizeChips").addEventListener("click", (e) => { const b = e.target.closest("[data-size]"); if (!b) return; state.size = b.dataset.size; renderFilters(); renderGrid(); });
+  // Filtros dentro del menú de las 3 rayitas: al elegir, se cierra y baja al catálogo
+  function applyFilter() {
+    renderFilters(); renderGrid(); closeSheets();
+    $("#catalogo").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("#catChips").addEventListener("click", (e) => { const b = e.target.closest("[data-cat]"); if (!b) return; state.cat = b.dataset.cat; applyFilter(); });
+  $("#sizeChips").addEventListener("click", (e) => { const b = e.target.closest("[data-size]"); if (!b) return; state.size = b.dataset.size; applyFilter(); });
+  $("#openMenu").addEventListener("click", () => openSheet($("#menuDrawer")));
+  $("#activeFilters").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.af === "cat") state.cat = "Todo";
+    else if (b.dataset.af === "size") state.size = "Todos";
+    else { state.cat = "Todo"; state.size = "Todos"; }
+    renderFilters(); renderGrid();
+  });
 
   /* ---------- banner principal (se edita desde el panel) ---------- */
   function applyBanner(b) {
@@ -329,6 +349,7 @@
     const num = Store.normalizeWa(s.whatsapp);
     $("#footWa").href = `https://wa.me/${num}`;
     $("#footIg").href = `https://instagram.com/${String(s.instagram).replace("@", "")}`;
+    $("#menuWa").href = $("#footWa").href; $("#menuIg").href = $("#footIg").href;
     reconcileCart(); saveCart();
     renderFilters(); renderGrid();
   }

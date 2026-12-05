@@ -135,6 +135,23 @@ a { color: inherit; }
 .empty { grid-column: 1 / -1; text-align: center; padding: 44px 20px; color: var(--muted); border: 1.5px dashed var(--line); border-radius: var(--radius); margin: 8px 4px; }
 
 /* ---------- hojas (producto y carrito) ---------- */
+/* ---------- menú lateral (3 rayitas) ---------- */
+.sheet.drawer { top: 0; bottom: 0; left: 0; right: auto; width: min(86vw, 340px); max-width: none; max-height: none; height: 100dvh; margin: 0; border-radius: 0 18px 18px 0; transform: translateX(-105%); }
+.sheet.drawer.open { transform: translateX(0); }
+.drawer-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; }
+.drawer .chips { padding: 0; overflow: visible; flex-wrap: wrap; }
+.drawer #catChips { flex-direction: column; gap: 6px; }
+.drawer #catChips .chip { width: 100%; text-align: left; border-radius: 12px; padding: 0 16px; text-transform: capitalize; }
+.drawer-links { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; }
+.drawer-links a { color: var(--ink); text-decoration: none; font-weight: 600; padding: 12px 2px; min-height: 44px; }
+.menu-dot { position: absolute; top: 10px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px #fff; }
+
+/* filtros activos arriba de la grilla */
+.active-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 16px 6px; }
+.active-filters.hidden { display: none; }
+.af-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13.5px; font-weight: 600; text-transform: capitalize; }
+.af-clear { min-height: 38px; padding: 0 10px; font-size: 13px; color: var(--muted); text-decoration: underline; }
+
 .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 50; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .overlay.open { opacity: 1; pointer-events: auto; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #fff; border-radius: 18px 18px 0 0; max-height: 92dvh; display: flex; flex-direction: column; transform: translateY(105%); transition: transform .28s cubic-bezier(.2,.8,.2,1); max-width: 640px; margin: 0 auto; }
