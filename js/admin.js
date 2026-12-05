@@ -219,22 +219,33 @@
     else if (d.deskrm) { delete slides[+d.deskrm].imageDesktop; }
     else return;
     drawSlides();
+    persistSlides(d.slrm ? "Banner quitado ✔" : "Cambios guardados ✔");
   });
-  $("#slideList").addEventListener("input", (e) => { const l = e.target.closest("[data-link]"); if (l) slides[+l.dataset.link].link = l.value.trim(); });
+  let linkTimer;
+  $("#slideList").addEventListener("input", (e) => {
+    const l = e.target.closest("[data-link]"); if (!l) return;
+    slides[+l.dataset.link].link = l.value.trim();
+    clearTimeout(linkTimer); linkTimer = setTimeout(() => persistSlides("Link guardado ✔"), 900);
+  });
+  // Los banners se guardan solos (no dependen del botón "Guardar ajustes")
+  async function persistSlides(msg) {
+    const next = { ...S.settings, slides: slides.filter((x) => x.image) };
+    try { await Store.saveSettings(next); S.settings = next; toast(msg + " · ya se ve en la tienda"); }
+    catch (err) { console.error(err); toast("No se pudo guardar el banner. Revisá la conexión y probá de nuevo", true); }
+  }
   async function uploadBannerImage(file) {
     toast("Subiendo imagen…");
     const url = await Store.uploadImage(file, 1920, 0.88);
-    toast("Imagen lista. Tocá “Guardar ajustes” para publicarla");
     return url;
   }
   $("#slFile").addEventListener("change", async (e) => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-    try { slides.push({ image: await uploadBannerImage(f), link: "" }); drawSlides(); }
+    try { slides.push({ image: await uploadBannerImage(f), link: "" }); drawSlides(); await persistSlides("Banner publicado ✔"); }
     catch (err) { console.error(err); toast("No se pudo subir la imagen", true); }
   });
   $("#slFileDesk").addEventListener("change", async (e) => {
     const f = e.target.files[0]; e.target.value = ""; if (!f || deskTarget < 0) return;
-    try { slides[deskTarget].imageDesktop = await uploadBannerImage(f); drawSlides(); }
+    try { slides[deskTarget].imageDesktop = await uploadBannerImage(f); drawSlides(); await persistSlides("Versión compu guardada ✔"); }
     catch (err) { console.error(err); toast("No se pudo subir la imagen", true); }
   });
 
