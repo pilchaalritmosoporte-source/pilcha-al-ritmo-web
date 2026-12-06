@@ -26,7 +26,8 @@
   <!-- App -->
   <div id="appView" class="hidden">
     <div class="demo-banner hidden" id="demoBanner">Modo demostración: los cambios se guardan solo en este celular/navegador.</div>
-    <header class="a-header"><h1>Mi tienda<small id="hdrSub"></small></h1><a href="index.html" class="btn btn-ghost" style="color:#fff;border-color:#444;min-height:40px;padding:8px 14px;font-size:13px" target="_blank">Ver tienda</a></header>
+    <header class="a-header"><div><small class="eyebrow">Mi tienda</small><h1 id="hdrSub"></h1></div>
+      <a href="index.html" class="a-ext" target="_blank" rel="noopener" aria-label="Ver tienda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></header>
 
     <!-- Productos -->
     <main class="a-wrap" id="tabProducts">
@@ -35,79 +36,131 @@
       <div id="list"></div>
     </main>
 
-    <!-- Ajustes -->
+    <!-- Ajustes: resumen + una hoja por tema -->
     <main class="a-wrap hidden" id="tabSettings">
-      <div class="sect-title">Banners con imagen</div>
-      <p class="hint" style="margin-bottom:10px">Subí la imagen que quieras (con tus textos, precios, promos) y se muestra entera arriba de la tienda. Si cargás varias, pasan solas como en Tienda Nube.</p>
-      <div id="slideList"></div>
-      <label class="btn btn-red btn-block" for="slFile" id="slAdd">+ Agregar banner</label>
-      <input type="file" id="slFile" accept="image/*" class="hidden">
-      <input type="file" id="slFileDesk" accept="image/*" class="hidden">
-      <span class="hint" style="display:block;margin:8px 0 4px">Medida ideal para celular: 1080 × 1350 px (vertical) o 1080 × 1080 (cuadrada). Para computadora (opcional): 1920 × 700 px. Sin logos de marcas.</span>
-      <span class="hint" style="display:block">Los banners se guardan y publican solos al subirlos. Si hay banners con imagen, el banner de texto de abajo no se muestra.</span>
-
-      <div class="sect-title">Banner de texto <small style="font-weight:400;color:var(--muted)">(se usa si no hay imágenes)</small></div>
-      <div class="banner-prev" id="bPrev" aria-label="Vista previa del banner">
-        <div class="bp-title" id="bpTitle"></div>
-        <div class="bp-text" id="bpText"></div>
-        <span class="bp-btn" id="bpBtn"></span>
-        <div class="bp-trust" id="bpTrust"></div>
+      <div class="kpis" id="setKpis"></div>
+      <div class="set-sec-title">Todo lo demás</div>
+      <div class="set-rows">
+        <button type="button" data-openset="txt"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/></svg></span><span><b>Banner de texto</b><small>Se usa si no hay banners con imagen</small></span><span class="chev" aria-hidden="true">›</span></button>
+        <button type="button" data-openset="wa"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span><b>WhatsApp y redes</b><small>Número, Instagram y cartel de arriba</small></span><span class="chev" aria-hidden="true">›</span></button>
+        <button type="button" data-openset="env"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><span><b>Envíos y pagos</b><small>Montos de envío y texto de transferencias</small></span><span class="chev" aria-hidden="true">›</span></button>
+        <button type="button" data-openset="lnk"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg></span><span><b>Tu link para Instagram</b><small>Para poner en la bio</small></span><span class="chev" aria-hidden="true">›</span></button>
+        <button type="button" data-openset="ses"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg></span><span><b>Sesión</b><small>Cerrar sesión</small></span><span class="chev" aria-hidden="true">›</span></button>
       </div>
-      <div class="field"><label>Foto de fondo (opcional)</label>
-        <div class="banner-img-actions">
-          <label class="btn btn-ghost" for="bFile">Elegir foto</label>
-          <button type="button" class="btn btn-danger hidden" id="bImgRemove">Quitar foto</button>
-        </div>
-        <input type="file" id="bFile" accept="image/*" class="hidden">
-        <span class="hint">Mejor una foto horizontal. Se oscurece sola para que se lean las letras. Sin logos de marcas.</span>
-      </div>
-      <div class="field"><label for="bT1">Título (línea blanca)</label><input id="bT1" maxlength="40"></div>
-      <div class="field"><label for="bT2">Título (línea que brilla en rojo)</label><input id="bT2" maxlength="40"></div>
-      <div class="field"><label for="bText">Texto debajo del título</label><textarea id="bText" maxlength="160"></textarea></div>
-      <div class="field"><label for="bBtn">Texto del botón</label><input id="bBtn" maxlength="24"></div>
-      <div class="field"><label>Las 3 cajitas (dejá una vacía para ocultarla)</label>
-        <input id="bTr0" maxlength="34" style="margin-bottom:8px"><input id="bTr1" maxlength="34" style="margin-bottom:8px"><input id="bTr2" maxlength="34">
-      </div>
-      <button type="button" class="btn btn-ghost btn-block" id="bReset" style="margin-bottom:6px">Volver al banner original</button>
-      <span class="hint" style="display:block;margin-bottom:6px">Los cambios del banner se publican al tocar “Guardar ajustes”, abajo de todo.</span>
-
-      <div class="sect-title">Envíos que llegaron</div>
-      <p class="hint" style="margin-bottom:10px">Fotos o capturas de Instagram de clientes que recibieron su pedido. Se muestran abajo de todo en la tienda. Se guardan solas.</p>
-      <div class="field"><label for="pfTitle">Título de la sección</label><input id="pfTitle" maxlength="40"></div>
-      <div class="field"><label for="pfText">Texto debajo (opcional)</label><input id="pfText" maxlength="120"></div>
-      <div class="proof-grid" id="proofList"></div>
-      <label class="btn btn-red btn-block" for="pfFile" id="pfAdd">+ Agregar fotos</label>
-      <input type="file" id="pfFile" accept="image/*" multiple class="hidden">
-      <span class="hint" style="display:block;margin-top:8px">Antes de subir una captura, tapá direcciones, teléfonos y apellidos, y usala solo si el cliente está de acuerdo.</span>
-
-      <div class="sect-title">WhatsApp y redes</div>
-      <div class="field"><label for="sWa">Número de WhatsApp que recibe los pedidos</label><input id="sWa" inputmode="numeric" placeholder="5493425551234"><span class="hint">Con código de país, sin +, sin 0 ni 15. Ej: 54 9 342 555 1234 → 5493425551234</span></div>
-      <div class="field"><label for="sIg">Instagram (usuario)</label><input id="sIg" placeholder="pilchaalritmo"></div>
-      <div class="field"><label for="sAnn">Cartel de arriba de la tienda</label><input id="sAnn"></div>
-      <div class="sect-title">Envíos</div>
-      <div class="field"><label for="sShipSF">Envío en Santa Fe (Uber) – monto fijo</label><input id="sShipSF" inputmode="numeric"><span class="hint">Dejalo en 0 si lo coordinás con cada cliente según la zona.</span></div>
-      <div class="field"><label for="sShipOther">Envío al resto del país – monto fijo</label><input id="sShipOther" inputmode="numeric"></div>
-      <div class="sect-title">Pagos</div>
-      <div class="field"><label for="sTransfer">Texto extra para transferencias (opcional)</label><input id="sTransfer" placeholder="Ej: Alias: pilcha.ritmo"></div>
-      <button class="btn btn-red btn-block" id="saveSettings">Guardar ajustes</button>
-
-      <div class="sect-title">Tu link para Instagram</div>
-      <div class="share-box">Poné este link en la bio de Instagram:<code id="shareLink"></code>
-        <button class="btn btn-ghost btn-block" id="copyLink">Copiar link</button></div>
-
-      <div class="sect-title">Sesión</div>
-      <button class="btn btn-ghost btn-block" id="logout">Cerrar sesión</button>
-      <button class="btn btn-danger btn-block hidden" id="resetDemo" style="margin-top:10px">Reiniciar datos de ejemplo (demo)</button>
     </main>
 
-    <button class="fab-new" id="newBtn">+ Nueva prenda</button>
+    <!-- Hoja: Banners con imagen (se guarda solo) -->
+    <section class="sheet set-sec" id="sec-ban" role="dialog" aria-modal="true" aria-label="Banners con imagen">
+      <div class="sheet-head"><h2>Banners con imagen</h2><button class="x" data-setclose aria-label="Cerrar">×</button></div>
+      <div class="sheet-body">
+        <p class="hint" style="margin-bottom:10px">Subí la imagen que quieras (con tus textos, precios, promos) y se muestra entera arriba de la tienda. Si cargás varias, pasan solas como en Tienda Nube.</p>
+        <div id="slideList"></div>
+        <label class="btn btn-red btn-block" for="slFile" id="slAdd">+ Agregar banner</label>
+        <input type="file" id="slFile" accept="image/*" class="hidden">
+        <input type="file" id="slFileDesk" accept="image/*" class="hidden">
+        <span class="hint" style="display:block;margin:8px 0 4px">Medida ideal para celular: 1080 × 1350 px (vertical) o 1080 × 1080 (cuadrada). Para computadora (opcional): 1920 × 700 px. Sin logos de marcas.</span>
+        <span class="hint" style="display:block">Los banners se guardan y publican solos al subirlos. Si hay banners con imagen, el banner de texto no se muestra.</span>
+      </div>
+    </section>
+
+    <!-- Hoja: Banner de texto -->
+    <section class="sheet set-sec" id="sec-txt" role="dialog" aria-modal="true" aria-label="Banner de texto">
+      <div class="sheet-head"><h2>Banner de texto</h2><button class="x" data-setclose aria-label="Cerrar">×</button></div>
+      <div class="sheet-body">
+        <p class="hint" style="margin-bottom:10px">Se usa solo si no hay banners con imagen.</p>
+        <div class="banner-prev" id="bPrev" aria-label="Vista previa del banner">
+          <div class="bp-title" id="bpTitle"></div>
+          <div class="bp-text" id="bpText"></div>
+          <span class="bp-btn" id="bpBtn"></span>
+          <div class="bp-trust" id="bpTrust"></div>
+        </div>
+        <div class="field"><label>Foto de fondo (opcional)</label>
+          <div class="banner-img-actions">
+            <label class="btn btn-ghost" for="bFile">Elegir foto</label>
+            <button type="button" class="btn btn-danger hidden" id="bImgRemove">Quitar foto</button>
+          </div>
+          <input type="file" id="bFile" accept="image/*" class="hidden">
+          <span class="hint">Mejor una foto horizontal. Se oscurece sola para que se lean las letras. Sin logos de marcas.</span>
+        </div>
+        <div class="field"><label for="bT1">Título (línea blanca)</label><input id="bT1" maxlength="40"></div>
+        <div class="field"><label for="bT2">Título (línea que brilla en rojo)</label><input id="bT2" maxlength="40"></div>
+        <div class="field"><label for="bText">Texto debajo del título</label><textarea id="bText" maxlength="160"></textarea></div>
+        <div class="field"><label for="bBtn">Texto del botón</label><input id="bBtn" maxlength="24"></div>
+        <div class="field"><label>Las 3 cajitas (dejá una vacía para ocultarla)</label>
+          <input id="bTr0" maxlength="34" style="margin-bottom:8px"><input id="bTr1" maxlength="34" style="margin-bottom:8px"><input id="bTr2" maxlength="34">
+        </div>
+        <button type="button" class="btn btn-ghost btn-block" id="bReset">Volver al banner original</button>
+      </div>
+      <div class="sheet-foot"><button class="btn btn-red btn-block js-save">Guardar</button></div>
+    </section>
+
+    <!-- Hoja: Clientes (se guarda solo) -->
+    <section class="sheet set-sec" id="sec-cli" role="dialog" aria-modal="true" aria-label="Clientes">
+      <div class="sheet-head"><h2>Clientes</h2><button class="x" data-setclose aria-label="Cerrar">×</button></div>
+      <div class="sheet-body">
+        <p class="hint" style="margin-bottom:10px">Fotos o capturas de Instagram de clientes que recibieron su pedido. Se muestran abajo de todo en la tienda. Se guardan solas.</p>
+        <div class="field"><label for="pfTitle">Título de la sección</label><input id="pfTitle" maxlength="40"></div>
+        <div class="field"><label for="pfText">Texto debajo (opcional)</label><input id="pfText" maxlength="120"></div>
+        <div class="proof-grid" id="proofList"></div>
+        <label class="btn btn-red btn-block" for="pfFile" id="pfAdd">+ Agregar fotos</label>
+        <input type="file" id="pfFile" accept="image/*" multiple class="hidden">
+        <span class="hint" style="display:block;margin-top:8px">Antes de subir una captura, tapá direcciones, teléfonos y apellidos, y usala solo si el cliente está de acuerdo.</span>
+      </div>
+    </section>
+
+    <!-- Hoja: WhatsApp y redes -->
+    <section class="sheet set-sec" id="sec-wa" role="dialog" aria-modal="true" aria-label="WhatsApp y redes">
+      <div class="sheet-head"><h2>WhatsApp y redes</h2><button class="x" data-setclose aria-label="Cerrar">×</button></div>
+      <div class="sheet-body">
+        <div class="field"><label for="sWa">Número de WhatsApp que recibe los pedidos</label><input id="sWa" inputmode="numeric" placeholder="5493425551234"><span class="hint">Con código de país, sin +, sin 0 ni 15. Ej: 54 9 342 555 1234 → 5493425551234</span></div>
+        <div class="field"><label for="sIg">Instagram (usuario)</label><input id="sIg" placeholder="pilchaalritmo"></div>
+        <div class="field"><label for="sAnn">Cartel de arriba de la tienda</label><input id="sAnn"></div>
+      </div>
+      <div class="sheet-foot"><button class="btn btn-red btn-block js-save">Guardar</button></div>
+    </section>
+
+    <!-- Hoja: Envíos y pagos -->
+    <section class="sheet set-sec" id="sec-env" role="dialog" aria-modal="true" aria-label="Envíos y pagos">
+      <div class="sheet-head"><h2>Envíos y pagos</h2><button class="x" data-setclose aria-label="Cerrar">×</button></div>
+      <div class="sheet-body">
+        <div class="field"><label for="sShipSF">Envío en Santa Fe (Uber) – monto fijo</label><input id="sShipSF" inputmode="numeric"><span class="hint">Dejalo en 0 si lo coordinás con cada cliente según la zona.</span></div>
+        <div class="field"><label for="sShipOther">Envío al resto del país – monto fijo</label><input id="sShipOther" inputmode="numeric"></div>
+        <div class="field"><label for="sTransfer">Texto extra para transferencias (opcional)</label><input id="sTransfer" placeholder="Ej: Alias: pilcha.ritmo"></div>
+      </div>
+      <div class="sheet-foot"><button class="btn btn-red btn-block js-save">Guardar</button></div>
+    </section>
+
+    <!-- Hoja: link para Instagram -->
+    <section class="sheet set-sec" id="sec-lnk" role="dialog" aria-modal="true" aria-label="Tu link para Instagram">
+      <div class="sheet-head"><h2>Tu link para Instagram</h2><button class="x" data-setclose aria-label="Cerrar">×</button></div>
+      <div class="sheet-body">
+        <div class="share-box">Poné este link en la bio de Instagram:<code id="shareLink"></code>
+          <button class="btn btn-ghost btn-block" id="copyLink">Copiar link</button></div>
+      </div>
+    </section>
+
+    <!-- Hoja: sesión -->
+    <section class="sheet set-sec" id="sec-ses" role="dialog" aria-modal="true" aria-label="Sesión">
+      <div class="sheet-head"><h2>Sesión</h2><button class="x" data-setclose aria-label="Cerrar">×</button></div>
+      <div class="sheet-body">
+        <button class="btn btn-ghost btn-block" id="logout">Cerrar sesión</button>
+        <button class="btn btn-danger btn-block hidden" id="resetDemo" style="margin-top:10px">Reiniciar datos de ejemplo (demo)</button>
+      </div>
+    </section>
 
     <nav class="tabbar">
       <button class="on" data-tab="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/></svg>Prendas</button>
+      <button class="mid" id="newBtn" aria-label="Nueva prenda"><span>+</span></button>
       <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
-      <button data-tab="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1-5h16l1 5M4 9v11h16V9M9 20v-6h6v6"/></svg>Tienda</button>
     </nav>
   </div>
+
+  <!-- Stock rápido de una prenda -->
+  <section class="sheet" id="stockSheet" role="dialog" aria-modal="true" aria-label="Stock de la prenda">
+    <div class="sheet-head"><h2 id="stTitle">Stock</h2><button class="x" id="stClose" aria-label="Cerrar">×</button></div>
+    <div class="sheet-body" id="stBody"></div>
+    <div class="sheet-foot"><button class="btn btn-ghost btn-block" id="stEdit">Editar prenda</button></div>
+  </section>
 
   <!-- Editor de prenda -->
   <div class="overlay" id="ov"></div>

@@ -138,12 +138,30 @@ a { color: inherit; }
 /* ---------- menú lateral (3 rayitas) ---------- */
 .sheet.drawer { top: 0; bottom: 0; left: 0; right: auto; width: min(86vw, 340px); max-width: none; max-height: none; height: 100dvh; margin: 0; border-radius: 0 18px 18px 0; transform: translateX(-105%); }
 .sheet.drawer.open { transform: translateX(0); }
-.drawer-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Menú: lateral blanco minimalista (opción C) */
+.drawer .drawer-head { padding: 14px 12px 14px 20px; }
+.drawer-logo { height: 34px; width: auto; }
+.drawer .sheet-body { display: flex; flex-direction: column; padding: 0 20px 20px; }
+.drawer-label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 18px 0 10px; }
+.drawer-label::before { content: ""; width: 14px; height: 3px; border-radius: 2px; background: var(--red); }
 .drawer .chips { padding: 0; overflow: visible; flex-wrap: wrap; }
-.drawer #catChips { flex-direction: column; gap: 6px; }
-.drawer #catChips .chip { width: 100%; text-align: left; border-radius: 12px; padding: 0 16px; text-transform: capitalize; }
-.drawer-links { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; }
-.drawer-links a { color: var(--ink); text-decoration: none; font-weight: 600; padding: 12px 2px; min-height: 44px; }
+/* categorías: lista numerada sin cajas; la elegida va en rojo con un punto */
+.drawer #catChips { flex-direction: column; gap: 0; counter-reset: cat; }
+.drawer #catChips .chip { width: 100%; min-height: 56px; display: flex; align-items: baseline; justify-content: flex-start; gap: 12px; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding: 14px 0; font-family: var(--font-title); font-size: 19px; font-weight: 600; text-transform: capitalize; transition: color .15s; }
+.drawer #catChips .chip::before { counter-increment: cat; content: counter(cat, decimal-leading-zero); font-family: var(--font-body); font-size: 12px; font-weight: 600; color: #75756f; min-width: 22px; }
+.drawer #catChips .chip:hover { color: var(--red); }
+.drawer #catChips .chip.on { color: var(--red); }
+.drawer #catChips .chip.on::after { content: ""; margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--red); align-self: center; }
+/* talles: grilla de 4 */
+.drawer #sizeChips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.drawer #sizeChips .chip { min-width: 0; min-height: 46px; padding: 0; border-radius: 8px; }
+/* contacto al pie: filas con flecha */
+.drawer-links { margin-top: auto; padding-top: 22px; display: flex; flex-direction: column; }
+.drawer-links a { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 2px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; transition: color .15s; }
+.drawer-links a::after { content: "→"; font-size: 18px; transition: transform .15s; }
+.drawer-links a:hover { color: var(--red); }
+.drawer-links a:hover::after { transform: translateX(3px); }
 .menu-dot { position: absolute; top: 10px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px #fff; }
 
 /* filtros activos arriba de la grilla */
@@ -201,15 +219,31 @@ a { color: inherit; }
 /* ---------- pie ---------- */
 /* ---------- envíos que llegaron ---------- */
 .proof { padding: 6px 0 34px; }
-.proof .section-title { text-align: left; text-transform: none; font-size: 21px; line-height: 1.2; padding: 22px 16px 10px; }
-.proof-sub { text-align: left; color: var(--muted); font-size: 14px; margin: 0 16px 14px; }
-.proof-track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; padding: 0 16px 6px; scrollbar-width: none; }
-.proof-track::-webkit-scrollbar { display: none; }
+.proof .section-title { padding-bottom: 14px; }
+.proof-sub { text-align: center; color: var(--muted); font-size: 14px; margin: 0 16px 14px; }
+/* cinta que corre sin parar: dos grupos iguales y se mueve -50% en bucle */
+.proof-track { overflow: hidden; padding: 0 0 6px; }
+.proof-run { display: flex; width: max-content; animation: proof-scroll var(--dur, 30s) linear infinite; }
+.proof-group { display: flex; gap: 10px; padding-right: 10px; }
+@keyframes proof-scroll { to { transform: translateX(-50%); } }
+/* solo se frena mientras se toca o se apunta con el mouse (para poder tocar una foto) */
+@media (hover: hover) { .proof-track:hover .proof-run { animation-play-state: paused; } }
+.proof-track:active .proof-run, .proof-track:has(:focus-visible) .proof-run { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .proof-track { overflow-x: auto; padding-inline: 16px; scrollbar-width: none; }
+  .proof-run { animation: none; }
+  .proof-group[aria-hidden="true"] { display: none; }
+}
 /* tarjetas altas (9:16) con esquinas bien redondeadas; la siguiente asoma para invitar a deslizar */
-.proof-item { flex: 0 0 auto; width: min(42vw, 190px); scroll-snap-align: start; text-align: left; }
+.proof-item { flex: 0 0 auto; width: min(42vw, 190px); text-align: left; }
+/* entrada escalonada + leve zoom al tocar/pasar el mouse */
+.proof-item { opacity: 0; transform: translateY(18px) scale(.96); transition: opacity .55s ease, transform .55s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i, 0) * 90ms); }
+.proof.in .proof-item { opacity: 1; transform: none; }
+.proof.in .proof-item:hover, .proof.in .proof-item:active { transform: translateY(-4px) scale(1.02); transition-delay: 0s; transition-duration: .25s; }
+@media (prefers-reduced-motion: reduce) { .proof-item { opacity: 1; transform: none; transition: none; } }
 .proof-item img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 22px; background: #e9e7e1; display: block; }
 .proof-item span { display: block; font-size: 13px; font-weight: 600; margin-top: 6px; }
-@media (min-width: 900px) { .proof-track { justify-content: center; flex-wrap: wrap; } .proof-item { width: 190px; } }
+@media (min-width: 900px) { .proof-item { width: 190px; } }
 .proof-ig { display: flex; width: fit-content; margin: 16px auto 0; }
 .proof-ig.hidden { display: none; }
 .photo-sheet .sheet-body { padding-bottom: 22px; }

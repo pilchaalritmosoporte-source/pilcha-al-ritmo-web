@@ -23,7 +23,7 @@
     shippingSantaFeNote: "Envío por Uber, se coordina según tu zona",
     shippingOther: 6000,          // tarifa fija resto del país
     transferInfo: "",             // alias / CBU opcional
-    proof: { title: "Nuestra comunidad vistiendo Pilcha al Ritmo", text: "Fotos que nos mandan los clientes con su pedido.", items: [] }, // items: [{ image, caption }]
+    proof: { title: "Clientes", text: "", items: [] }, // items: [{ image, caption }]
     slides: [],                   // banners con imagen: [{ image, imageDesktop, link }]
     banner: {                     // banner principal de la tienda (editable desde el panel)
       image: "",                  // foto de fondo opcional; vacío = fondo de diseño

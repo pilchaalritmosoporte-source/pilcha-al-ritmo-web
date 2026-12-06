@@ -13,7 +13,7 @@
   };
   const total = (p) => Object.values(p.sizes).reduce((a, b) => a + b, 0);
 
-  const S = { products: [], settings: {}, draft: null, query: "" };
+  const S = { products: [], settings: {}, draft: null, query: "", filter: "all", stockId: null };
 
   let tt;
   function toast(msg, err) {
@@ -50,48 +50,70 @@
     try { await load(); } catch (err) { console.error(err); toast("No se pudieron cargar los datos", true); }
   }
 
-  /* ---------- lista ---------- */
+  /* ---------- lista (mosaico de fotos) ---------- */
+  function statusOf(p) {
+    const t = total(p);
+    if (!p.active) return ["", "Oculta"];
+    if (t === 0) return ["red", "Agotada"];
+    if (t <= 2) return ["low", t === 1 ? "Última" : "Últimas " + t];
+    return ["ok", t + " en stock"];
+  }
+
   function render() {
     const list = S.products;
     const withStock = list.filter((p) => p.active && total(p) > 0).length;
     const sold = list.filter((p) => p.active && total(p) === 0).length;
-    $("#hdrSub").textContent = `${list.length} prendas cargadas`;
-    $("#summary").innerHTML = `<div><b>${withStock}</b><span>Con stock</span></div><div><b>${sold}</b><span>Agotadas</span></div><div><b>${list.filter((p) => !p.active).length}</b><span>Ocultas</span></div>`;
+    const hidden = list.filter((p) => !p.active).length;
+    $("#hdrSub").textContent = `${list.length} ${list.length === 1 ? "prenda" : "prendas"}`;
+    const F = [["all", "Todas", list.length], ["stock", "Con stock", withStock], ["sold", "Agotadas", sold], ["hidden", "Ocultas", hidden]];
+    $("#summary").innerHTML = F.map(([k, l, n]) => `<button class="${S.filter === k ? "on" : ""} ${k === "sold" && n ? "alert" : ""}" data-f="${k}">${l}<i>${n}</i></button>`).join("");
     const q = S.query.toLowerCase();
-    const shown = list.filter((p) => !q || p.name.toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q));
-    if (!shown.length) { $("#list").innerHTML = `<p class="hint" style="text-align:center;padding:30px">${list.length ? "No hay resultados." : "Todavía no cargaste prendas. Tocá “+ Nueva prenda”."}</p>`; return; }
-    $("#list").innerHTML = shown.map((p) => {
-      const t = total(p);
-      const pills = [!p.active ? `<span class="pill">Oculta</span>` : "", p.unique ? `<span class="pill red">Única</span>` : "", t === 0 ? `<span class="pill red">Agotada</span>` : `<span class="pill ok">${t} en stock</span>`].join("");
-      const sizes = Object.keys(p.sizes).sort(sizeSort).map((s) => `<div class="sz ${p.sizes[s] === 0 ? "zero" : ""}"><span class="lab">${esc(s)}</span><button data-dec="${p.id}" data-s="${esc(s)}" aria-label="Vendí uno">−</button><span class="q">${p.sizes[s]}</span><button data-inc="${p.id}" data-s="${esc(s)}" aria-label="Sumar uno">+</button></div>`).join("");
-      return `<article class="a-card ${p.active ? "" : "off"}">
-        <div class="a-top"><img src="${esc(p.images[0] || "")}" alt=""><div><div class="a-name">${esc(p.name)}</div><div class="a-meta">${money(p.price)}${p.category ? " · " + esc(p.category) : ""}</div><div style="margin-top:6px">${pills}</div></div></div>
-        <div class="a-sizes">${sizes || '<span class="hint">Sin talles cargados</span>'}</div>
-        <div class="a-actions"><button class="btn btn-ghost" data-edit="${p.id}">Editar</button></div>
-      </article>`;
-    }).join("");
+    const okFilter = (p) => S.filter === "all" || (S.filter === "stock" && p.active && total(p) > 0) || (S.filter === "sold" && p.active && total(p) === 0) || (S.filter === "hidden" && !p.active);
+    const shown = list.filter((p) => okFilter(p) && (!q || p.name.toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q)));
+    if (!shown.length) { $("#list").innerHTML = `<p class="hint" style="text-align:center;padding:30px">${list.length ? "No hay prendas en esta vista." : "Todavía no cargaste prendas. Tocá el + de abajo."}</p>`; return; }
+    $("#list").innerHTML = `<div class="tiles">` + shown.map((p) => {
+      const [k, t] = statusOf(p);
+      return `<button class="tile ${p.active ? "" : "off"} ${p.active && total(p) === 0 ? "sold-img" : ""}" data-stock="${p.id}" aria-label="${esc(p.name)}: ${t}. Tocá para cambiar el stock">
+        <img src="${esc(p.images[0] || "")}" alt=""><span class="pill ${k}">${t}</span>
+        <div class="t-in"><div class="a-name">${esc(p.name)}</div><div class="a-meta">${money(p.price)}${p.category ? " · " + esc(p.category) : ""}</div></div>
+      </button>`;
+    }).join("") + `</div>`;
   }
 
   $("#search").addEventListener("input", (e) => { S.query = e.target.value; render(); });
+  $("#summary").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (!b) return; S.filter = b.dataset.f; render(); });
 
-  // − / + de stock (un toque = "vendí uno")
-  $("#list").addEventListener("click", async (e) => {
-    const dec = e.target.closest("[data-dec]"), inc = e.target.closest("[data-inc]"), ed = e.target.closest("[data-edit]");
-    if (ed) return openEditor(S.products.find((p) => p.id === ed.dataset.edit));
+  /* ---------- stock rápido (− / + : un toque = "vendí uno") ---------- */
+  const stockSheet = $("#stockSheet");
+  function drawStock() {
+    const p = S.products.find((x) => x.id === S.stockId); if (!p) return;
+    const [k, t] = statusOf(p);
+    $("#stTitle").textContent = "Stock";
+    const sizes = Object.keys(p.sizes).sort(sizeSort).map((s) => `<div class="st-row ${p.sizes[s] === 0 ? "zero" : ""}"><span class="lab">${esc(s)}</span>
+      <span class="st-ctl"><button data-dec="${p.id}" data-s="${esc(s)}" aria-label="Vendí uno, talle ${esc(s)}">−</button><span class="q">${p.sizes[s]}</span><button data-inc="${p.id}" data-s="${esc(s)}" aria-label="Sumar uno, talle ${esc(s)}">+</button></span></div>`).join("");
+    $("#stBody").innerHTML = `<div class="st-head"><img src="${esc(p.images[0] || "")}" alt=""><div><div class="a-name" style="font-size:17px">${esc(p.name)}</div><div class="a-meta">${money(p.price)}${p.category ? " · " + esc(p.category) : ""}</div><div style="margin-top:6px"><span class="pill ${k}">${t}</span></div></div></div>${sizes || '<p class="hint">Sin talles cargados. Tocá “Editar prenda”.</p>'}`;
+  }
+  function openStock(id) { S.stockId = id; drawStock(); closeSheet(); ov.classList.add("open"); stockSheet.classList.add("open"); document.body.style.overflow = "hidden"; }
+
+  $("#list").addEventListener("click", (e) => { const t = e.target.closest("[data-stock]"); if (t) openStock(t.dataset.stock); });
+  $("#stClose").addEventListener("click", closeSheet);
+  $("#stEdit").addEventListener("click", () => { const p = S.products.find((x) => x.id === S.stockId); if (p) openEditor(p); });
+  $("#stBody").addEventListener("click", async (e) => {
+    const dec = e.target.closest("[data-dec]"), inc = e.target.closest("[data-inc]");
     const btn = dec || inc; if (!btn) return;
     const p = S.products.find((x) => x.id === (dec ? dec.dataset.dec : inc.dataset.inc)); const size = btn.dataset.s;
     const next = Math.max(0, (p.sizes[size] || 0) + (dec ? -1 : 1));
     if (next === p.sizes[size]) return;
     const prev = p.sizes[size];
-    p.sizes[size] = next; render();              // optimista: respuesta inmediata
+    p.sizes[size] = next; drawStock(); render();   // optimista: respuesta inmediata
     try { await Store.setStock(p.id, size, next); }
-    catch (err) { p.sizes[size] = prev; render(); toast("No se pudo guardar, probá de nuevo", true); }
+    catch (err) { p.sizes[size] = prev; drawStock(); render(); toast("No se pudo guardar, probá de nuevo", true); }
   });
 
   /* ---------- editor ---------- */
   const sheet = $("#editSheet"), ov = $("#ov");
-  function openSheet() { ov.classList.add("open"); sheet.classList.add("open"); document.body.style.overflow = "hidden"; }
-  function closeSheet() { ov.classList.remove("open"); sheet.classList.remove("open"); document.body.style.overflow = ""; }
+  function openSheet() { stockSheet.classList.remove("open"); ov.classList.add("open"); sheet.classList.add("open"); document.body.style.overflow = "hidden"; }
+  function closeSheet() { ov.classList.remove("open"); sheet.classList.remove("open"); stockSheet.classList.remove("open"); document.querySelectorAll(".set-sec").forEach((x) => x.classList.remove("open")); document.body.style.overflow = ""; }
   ov.addEventListener("click", closeSheet); $("#editClose").addEventListener("click", closeSheet);
 
   function openEditor(p) {
@@ -169,15 +191,39 @@
   $("#newBtn").addEventListener("click", () => openEditor(null));
 
   /* ---------- pestañas ---------- */
-  document.querySelectorAll(".tabbar button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabbar button[data-tab]").forEach((b) => b.addEventListener("click", () => {
     const t = b.dataset.tab;
     if (t === "shop") { window.open("index.html", "_blank"); return; }
-    document.querySelectorAll(".tabbar button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".tabbar button[data-tab]").forEach((x) => x.classList.toggle("on", x === b));
     $("#tabProducts").classList.toggle("hidden", t !== "products");
     $("#tabSettings").classList.toggle("hidden", t !== "settings");
-    $("#newBtn").classList.toggle("hidden", t !== "products");
     window.scrollTo(0, 0);
   }));
+
+  /* ---------- ajustes: resumen (tarjetas) + hojas ---------- */
+  function renderOverview() {
+    const s = S.settings || {};
+    const nSlides = typeof slides !== "undefined" ? slides.length : 0;
+    const nProof = typeof proof !== "undefined" ? proof.items.length : 0;
+    const waOk = Store.normalizeWa(s.whatsapp || "").length >= 12;
+    const ship = Number(s.shippingSantaFe) > 0 ? money(s.shippingSantaFe) : "A coordinar";
+    const K = [
+      ["ban", "dark", "Banners", nSlides ? `${nSlides} ${nSlides === 1 ? "activo" : "activos"}` : "Ninguno"],
+      ["cli", "", "Clientes", nProof ? `${nProof} ${nProof === 1 ? "foto" : "fotos"}` : "Sin fotos"],
+      ["wa", "", "WhatsApp", waOk ? 'Conectado <span class="ok-pill">OK</span>' : '<span class="warn-pill">Revisar</span>'],
+      ["env", "red", "Envío Santa Fe", ship]
+    ];
+    $("#setKpis").innerHTML = K.map(([k, c, l, v]) => `<button type="button" class="kpi ${c}" data-openset="${k}"><small>${l}</small><b>${v}</b></button>`).join("");
+  }
+  function openSet(k) {
+    const el = $("#sec-" + k); if (!el) return;
+    closeSheet(); ov.classList.add("open"); el.classList.add("open"); document.body.style.overflow = "hidden";
+  }
+  document.addEventListener("click", (e) => {
+    const o = e.target.closest("[data-openset]"); if (o) return openSet(o.dataset.openset);
+    if (e.target.closest("[data-setclose]")) closeSheet();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 
   /* ---------- ajustes ---------- */
   function fillSettings() {
@@ -204,6 +250,7 @@
       <div class="pf-row"><button type="button" data-pfup="${i}" ${i === 0 ? "disabled" : ""} aria-label="Mover antes">←</button><button type="button" data-pfdown="${i}" ${i === it.length - 1 ? "disabled" : ""} aria-label="Mover después">→</button><button type="button" class="rm" data-pfrm="${i}" aria-label="Quitar foto">🗑</button></div>
     </div>`).join("");
     $("#pfAdd").classList.toggle("hidden", it.length >= MAX_PROOF);
+    renderOverview();
   }
   async function persistProof(msg) {
     proof.title = $("#pfTitle").value.trim(); proof.text = $("#pfText").value.trim();
@@ -250,6 +297,7 @@
         </div>
       </div>`).join("");
     $("#slAdd").classList.toggle("hidden", slides.length >= MAX_SLIDES);
+    renderOverview();
   }
   $("#slideList").addEventListener("click", (e) => {
     const t = e.target.closest("button"); if (!t) return;
@@ -320,7 +368,7 @@
     const f = e.target.files[0]; e.target.value = "";
     if (!f) return;
     toast("Subiendo foto…");
-    try { bannerImage = await Store.uploadImage(f, 1600); drawBannerPreview(); toast("Foto lista. Tocá “Guardar ajustes” para publicarla"); }
+    try { bannerImage = await Store.uploadImage(f, 1600); drawBannerPreview(); toast("Foto lista. Tocá “Guardar” para publicarla"); }
     catch (err) { console.error(err); toast("No se pudo subir la foto", true); }
   });
   $("#bImgRemove").addEventListener("click", () => { bannerImage = ""; drawBannerPreview(); });
@@ -328,15 +376,16 @@
     if (!confirm("¿Volver al banner original? Se pierden los textos y la foto que pusiste (al guardar).")) return;
     fillBanner(window.PILCHA_DEFAULT_BANNER);
   });
-  $("#saveSettings").addEventListener("click", async () => {
+  async function saveAll() {
     const wa = Store.normalizeWa($("#sWa").value);
-    if (wa.length < 12) return toast("Revisá el número de WhatsApp", true);
+    if (wa.length < 12) { openSet("wa"); return toast("Revisá el número de WhatsApp", true); }
     $("#sWa").value = wa;
     const next = { ...S.settings, whatsapp: wa, instagram: $("#sIg").value.trim().replace("@", ""), announcement: $("#sAnn").value.trim(),
       shippingSantaFe: parseInt($("#sShipSF").value.replace(/\D/g, "") || "0", 10), shippingOther: parseInt($("#sShipOther").value.replace(/\D/g, "") || "0", 10), transferInfo: $("#sTransfer").value.trim(), banner: readBanner(), slides: slides.filter((x) => x.image) };
-    try { await Store.saveSettings(next); S.settings = next; toast("Ajustes guardados ✔"); }
+    try { await Store.saveSettings(next); S.settings = next; renderOverview(); closeSheet(); toast("Ajustes guardados ✔"); }
     catch (err) { toast("No se pudo guardar", true); }
-  });
+  }
+  document.querySelectorAll(".js-save").forEach((b) => b.addEventListener("click", saveAll));
   $("#copyLink").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText($("#shareLink").textContent); toast("Link copiado"); } catch { toast("Copialo manualmente", true); }
   });

@@ -294,11 +294,15 @@
     const items = ((p && p.items) || []).filter((x) => x && x.image);
     if (!items.length) { $("#proof").classList.add("hidden"); return; }
     $("#proof").classList.remove("hidden");
-    $("#proofTitle").textContent = (p.title || "").trim() || "Nuestra comunidad vistiendo Pilcha al Ritmo";
+    $("#proofTitle").textContent = (p.title || "").trim() || "Clientes";
     $("#proofSub").textContent = (p.text || "").trim();
     $("#proofSub").classList.toggle("hidden", !(p.text || "").trim());
-    $("#proofTrack").innerHTML = items.map((x, i) => `<button class="proof-item" data-proof="${i}" aria-label="Ver foto${x.caption ? ": " + esc(x.caption) : ""}">
-      <img src="${esc(x.image)}" alt="${esc(x.caption || "Envío recibido por un cliente")}" loading="lazy">${x.caption ? `<span>${esc(x.caption)}</span>` : ""}</button>`).join("");
+    // Cinta infinita: un grupo se repite hasta cubrir ~1400px y se duplica; la copia queda oculta para lectores de pantalla
+    const reps = Math.max(1, Math.ceil(1400 / (items.length * 200)));
+    const card = (x, i, copy) => `<button class="proof-item" style="--i:${i}" data-proof="${i}" ${copy ? 'tabindex="-1"' : ""} aria-label="Ver foto${x.caption ? ": " + esc(x.caption) : ""}">
+      <img src="${esc(x.image)}" alt="${copy ? "" : esc(x.caption || "Foto de un cliente")}" loading="lazy">${x.caption ? `<span>${esc(x.caption)}</span>` : ""}</button>`;
+    const group = (copy) => `<div class="proof-group"${copy ? ' aria-hidden="true"' : ""}>${Array.from({ length: reps }, (_, r) => items.map((x, i) => card(x, i, copy || r > 0)).join("")).join("")}</div>`;
+    $("#proofTrack").innerHTML = `<div class="proof-run">${group(false)}${group(true)}</div>`;
     const user = String(ig || "").replace("@", "").trim();
     $("#proofIg").classList.toggle("hidden", !user);
     if (user) $("#proofIg").href = `https://instagram.com/${encodeURIComponent(user)}`;
@@ -309,6 +313,20 @@
       $("#photoCap").textContent = x.caption || "";
       openSheet($("#photoSheet"));
     };
+    startProofMotion();
+  }
+
+  // Movimiento: la cinta corre siempre (CSS) y las tarjetas entran escalonadas al verse.
+  // Solo se frena mientras se toca o se apunta con el mouse. Con "reducir movimiento" queda quieta.
+  let proofObs = null;
+  function startProofMotion() {
+    const sec = $("#proof"), g = sec.querySelector(".proof-group");
+    if (proofObs) proofObs.disconnect();
+    sec.classList.remove("in");
+    // velocidad constante: ~45 px por segundo, sea cual sea la cantidad de fotos
+    if (g) sec.style.setProperty("--dur", Math.max(12, g.getBoundingClientRect().width / 45).toFixed(1) + "s");
+    proofObs = new IntersectionObserver((en) => { if (en[0].isIntersecting) sec.classList.add("in"); }, { threshold: 0.2 });
+    proofObs.observe(sec);
   }
 
   /* ---------- banners con imagen (carrusel) ---------- */
