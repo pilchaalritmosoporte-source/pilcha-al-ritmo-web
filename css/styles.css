@@ -194,6 +194,51 @@ a { color: inherit; }
 .size.out { color: #8d8d87; text-decoration: line-through; pointer-events: none; background: #f3f2ee; }
 .size small { display: block; font-size: 11px; font-weight: 600; color: var(--red-dark); margin-top: 1px; }
 .size.on small { color: #ffb4b0; }
+/* hoja de producto: movimiento y detalles */
+.p-chip { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 999px; margin-bottom: 8px; }
+.p-chip.low { background: #fff0d6; color: #7a4b00; }
+.p-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: p-pulse 1.4s ease-in-out infinite; }
+@keyframes p-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(1.5); } }
+.p-chip.ok { background: #dcf5e4; color: #11772f; }
+.p-tick { overflow: hidden; margin: 0 -18px 12px; background: var(--ink); color: #fff; padding: 8px 0; }
+.p-tick-run { display: flex; width: max-content; animation: p-tick 22s linear infinite; }
+.p-tick-run span { white-space: pre; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+@keyframes p-tick { to { transform: translateX(-50%); } }
+.meter { background: var(--bg-soft); border-radius: 12px; padding: 12px; margin: 6px 0 10px; }
+.meter-top { display: flex; justify-content: space-between; font-size: 13px; }
+.meter-bar { height: 7px; border-radius: 4px; background: #e2dfd8; overflow: hidden; margin: 8px 0; }
+.meter-bar i { display: block; height: 100%; width: var(--w); background: linear-gradient(90deg, var(--red-dark), var(--red)); border-radius: 4px; transform-origin: left; animation: p-fill 1s .5s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes p-fill { from { transform: scaleX(0); } }
+.meter-sz { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); }
+.meter-sz b { color: var(--ink); }
+.p-ask { display: block; font-size: 13px; color: var(--muted); padding: 6px 0; min-height: 44px; line-height: 32px; }
+.p-ask b { color: var(--wa); }
+.g-dots { display: flex; gap: 6px; justify-content: center; margin: -4px 0 12px; }
+.g-dots i { width: 7px; height: 7px; border-radius: 4px; background: #d4d2cc; transition: width .25s, background .25s; }
+.g-dots i.on { width: 20px; background: var(--ink); }
+.pa { opacity: 0; transform: translateY(10px); animation: p-in .45s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--d, 0) * 70ms + 120ms); }
+@keyframes p-in { to { opacity: 1; transform: none; } }
+.size { transition: transform .15s, background .2s, color .2s, border-color .2s, box-shadow .2s; }
+.size:active { transform: scale(.94); }
+.size.on { box-shadow: 0 3px 0 var(--red); animation: p-pop .3s ease; }
+@keyframes p-pop { 50% { transform: scale(1.1); } }
+.trust { display: flex; flex-direction: column; gap: 10px; margin: 16px 0 6px; }
+.tr { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.tr b { display: block; font-size: 14px; }
+.tr small { color: var(--muted); font-size: 12.5px; }
+.ti { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 10px; background: var(--bg-soft); display: grid; place-items: center; }
+.ti svg { width: 20px; height: 20px; }
+#addBtn { position: relative; overflow: hidden; }
+#addBtn.ready { animation: p-btn .5s ease; }
+#addBtn.ready::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-20deg); animation: p-shine 2.6s ease-in-out .5s infinite; }
+@keyframes p-btn { 40% { transform: scale(1.03); } }
+@keyframes p-shine { 0% { left: -60%; } 55%,100% { left: 130%; } }
+.add-micro { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.add-micro[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pa { animation: none; opacity: 1; transform: none; }
+  .p-tick-run, .meter-bar i, .p-dot, .size.on, #addBtn.ready, #addBtn.ready::after { animation: none; }
+}
 .note { background: #fff4f3; border: 1px solid #f7d2cf; color: #8a1b16; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
 
 /* ---------- carrito ---------- */

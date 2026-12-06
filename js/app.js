@@ -112,18 +112,46 @@
     state.current = p; state.pickedSize = null;
     const sizes = Object.keys(p.sizes).sort(sizeSort);
     const soldAll = totalStock(p) === 0;
+    const total = totalStock(p);
+    const low = !soldAll && total <= 3;
+    const IC = {
+      truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
+      pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.2 7-11a7 7 0 0 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+      card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg>'
+    };
+    const badge = soldAll ? "" : low ? `<span class="p-chip low pa" style="--d:0"><span class="p-dot"></span>${p.unique ? "Pieza única · " : ""}Últimas unidades</span>`
+      : p.unique ? `<span class="p-chip low pa" style="--d:0"><span class="p-dot"></span>Pieza única</span>`
+      : `<span class="p-chip ok pa" style="--d:0"><span class="p-dot"></span>En stock · quedan ${total}</span>`;
+    const tick = "Envíos a todo el país ✦ Santa Fe por Uber ✦ Transferencia · Mercado Pago · Efectivo ✦ Confirmás por WhatsApp ✦ ";
+    const waNum = Store.normalizeWa(state.settings.whatsapp);
+    const waAsk = `https://wa.me/${waNum}?text=${encodeURIComponent("Hola! Una consulta sobre " + p.name + " (" + money(p.price) + ")")}`;
     $("#productBody").innerHTML = `
-      <div class="gallery">${p.images.map((u) => `<img src="${esc(u)}" alt="${esc(p.name)}">`).join("")}</div>
-      <h2 class="p-title">${esc(p.name)}</h2>
-      <div class="p-price">${money(p.price)}</div>
-      ${p.unique && !soldAll ? `<div class="note">Pieza única: cuando se vende, no se repone.</div>` : ""}
-      ${p.description ? `<p class="p-desc">${esc(p.description)}</p>` : ""}
-      <div class="sizes-label"><span>Talle</span></div>
-      <div class="sizes" id="sizes">
-        ${sizes.map((s) => { const q = p.sizes[s]; return `<button class="size ${q <= 0 ? "out" : ""}" data-s="${esc(s)}">${esc(s)}${q === 1 ? "<small>última</small>" : ""}</button>`; }).join("")}
+      <div class="gallery" id="gallery">${p.images.map((u) => `<img src="${esc(u)}" alt="${esc(p.name)}">`).join("")}</div>
+      ${p.images.length > 1 ? `<div class="g-dots" id="gDots" aria-hidden="true">${p.images.map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("")}</div>` : ""}
+      ${badge}
+      <h2 class="p-title pa" style="--d:1">${esc(p.name)}</h2>
+      <div class="p-price pa" style="--d:2">${money(p.price)}</div>
+      <div class="p-tick pa" style="--d:2" aria-hidden="true"><div class="p-tick-run"><span>${tick}</span><span>${tick}</span><span>${tick}</span><span>${tick}</span></div></div>
+      ${p.description ? `<p class="p-desc pa" style="--d:3">${esc(p.description)}</p>` : ""}
+      <div class="sizes-label pa" style="--d:4"><span>Talle</span></div>
+      <div class="sizes pa" style="--d:4" id="sizes">
+        ${sizes.map((s) => { const q = p.sizes[s]; return `<button class="size ${q <= 0 ? "out" : ""}" data-s="${esc(s)}">${esc(s)}${q === 1 ? "<small>última</small>" : q > 1 && q <= 3 ? `<small>quedan ${q}</small>` : ""}</button>`; }).join("")}
+      </div>
+      <a class="p-ask pa" style="--d:5" href="${esc(waAsk)}" target="_blank" rel="noopener">¿Dudas con el talle? <b>Preguntanos por WhatsApp →</b></a>
+      <div class="trust">
+        <div class="tr pa" style="--d:5"><span class="ti">${IC.truck}</span><span><b>Envíos a todo el país</b><small>Te avisamos por WhatsApp cuando sale</small></span></div>
+        <div class="tr pa" style="--d:6"><span class="ti">${IC.pin}</span><span><b>Santa Fe por Uber</b><small>Coordinamos la entrega con vos</small></span></div>
+        <div class="tr pa" style="--d:7"><span class="ti">${IC.card}</span><span><b>Transferencia, Mercado Pago o efectivo</b><small>Efectivo solo en Santa Fe</small></span></div>
       </div>`;
     const btn = $("#addBtn");
-    btn.disabled = true; btn.textContent = soldAll ? "Agotado" : "Elegí un talle";
+    btn.disabled = true; btn.classList.remove("ready"); btn.textContent = soldAll ? "Agotado" : "Elegí un talle";
+    const micro = $("#addMicro"); if (micro) micro.hidden = soldAll;
+    const gal = $("#gallery"), dots = document.querySelectorAll("#gDots i");
+    if (dots.length) gal.addEventListener("scroll", () => {
+      const imgs = gal.children; let best = 0, bd = 1e9; const mid = gal.scrollLeft + gal.clientWidth / 2;
+      for (let i = 0; i < imgs.length; i++) { const d = Math.abs(imgs[i].offsetLeft + imgs[i].offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } }
+      dots.forEach((x, i) => x.classList.toggle("on", i === best));
+    }, { passive: true });
     openSheet($("#productSheet"));
     $("#productBody").scrollTop = 0;
   }
@@ -134,6 +162,7 @@
     s.classList.add("on");
     state.pickedSize = s.dataset.s;
     const btn = $("#addBtn"); btn.disabled = false; btn.textContent = `Agregar al pedido · ${money(state.current.price)}`;
+    btn.classList.remove("ready"); void btn.offsetWidth; btn.classList.add("ready");
   });
 
   $("#addBtn").addEventListener("click", () => {
