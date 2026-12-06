@@ -381,7 +381,7 @@
     if (wa.length < 12) { openSet("wa"); return toast("Revisá el número de WhatsApp", true); }
     $("#sWa").value = wa;
     const next = { ...S.settings, whatsapp: wa, instagram: $("#sIg").value.trim().replace("@", ""), announcement: $("#sAnn").value.trim(),
-      shippingSantaFe: parseInt($("#sShipSF").value.replace(/\D/g, "") || "0", 10), shippingOther: parseInt($("#sShipOther").value.replace(/\D/g, "") || "0", 10), transferInfo: $("#sTransfer").value.trim(), legalName: $("#sLegal").value.trim(), cuit: $("#sCuit").value.trim(), contactEmail: $("#sMail").value.trim(), banner: readBanner(), slides: slides.filter((x) => x.image) };
+      shippingSantaFe: parseInt($("#sShipSF").value.replace(/\D/g, "") || "0", 10), shippingOther: parseInt($("#sShipOther").value.replace(/\D/g, "") || "0", 10), transferInfo: $("#sTransfer").value.trim().replace(/^alias\s*[:\-]?\s*/i, ""), legalName: $("#sLegal").value.trim(), cuit: $("#sCuit").value.trim(), contactEmail: $("#sMail").value.trim(), banner: readBanner(), slides: slides.filter((x) => x.image) };
     try { await Store.saveSettings(next); S.settings = next; renderOverview(); closeSheet(); toast("Ajustes guardados ✔"); }
     catch (err) { toast("No se pudo guardar", true); }
   }

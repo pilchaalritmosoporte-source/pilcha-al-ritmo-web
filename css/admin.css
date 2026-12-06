@@ -151,3 +151,5 @@ body.admin { padding-bottom: 110px; background: var(--bg-soft); }
 .set-rows .chev { margin-left: auto; font-size: 22px; color: #75756f; }
 .set-rows .ico { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; background: var(--bg-soft); display: grid; place-items: center; }
 .set-rows .ico svg { width: 20px; height: 20px; }
+
+[hidden] { display: none !important; }

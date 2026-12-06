@@ -179,7 +179,7 @@
     return { cost: 0, text: "Te lo decimos por WhatsApp", known: false };
   }
 
-  const form = () => { try { return JSON.parse(localStorage.getItem(FORM_KEY)) || {}; } catch { return {}; } };
+  const form = () => { try { const o = JSON.parse(localStorage.getItem(FORM_KEY)) || {}; delete o.fDni; return o; } catch { return {}; } };
 
   const fld = (id, label, f, ph, extra = "") => `<div class="field"><label for="${id}">${label}</label><input id="${id}" ${extra} value="${esc(f[id] || "")}" placeholder="${esc(ph)}"></div>`;
   const TXT = ["fName", "fPhone", "fStreet", "fBarrio", "fRef", "fDni", "fStreet2", "fLoc", "fProv", "fCp", "fMail"];
@@ -195,7 +195,7 @@
       foot.querySelector("[data-close-go]").onclick = closeSheets;
       return;
     }
-    const f = form();
+    const f = { ...form(), fDni: state.dni || "" }; if (f.fName === undefined) f.fName = f.name || "";
     const zone = f.zone || "santafe";
     body.innerHTML = `
       <div class="stp" id="stp" aria-hidden="true"><span id="st1" class="on"><i>1</i>Pedido</span><u></u><span id="st2"><i>2</i>Datos</span><u></u><span id="st3"><i>3</i>Envío y pago</span></div>
@@ -209,13 +209,13 @@
         </div>`; }).join("")}
       </section>
       <section class="cs"><div class="step-title"><b>2</b>Tus datos</div>
-      <div class="field"><label for="fName">Nombre y apellido</label><input id="fName" autocomplete="name" value="${esc(f.name || "")}" placeholder="Ej: Sofía Pérez"></div>
+      <div class="field"><label for="fName">Nombre y apellido</label><input id="fName" autocomplete="name" value="${esc(f.fName || "")}" placeholder="Ej: Sofía Pérez"></div>
       ${fld("fPhone", "WhatsApp / teléfono", f, "Ej: 342 1234567", 'type="tel" inputmode="tel" autocomplete="tel"')}
       </section>
       <section class="cs"><div class="step-title"><b>3</b>Envío y pago</div>
       <div class="field"><label id="fZoneL">¿Dónde lo recibís?</label>
-        <select id="fZone" class="vh" aria-labelledby="fZoneL"><option value="santafe" ${zone === "santafe" ? "selected" : ""}>Santa Fe (envío por Uber)</option><option value="otra" ${zone === "otra" ? "selected" : ""}>Otra provincia</option></select>
-        <div class="seg" data-for="fZone"><button type="button" data-v="santafe">Santa Fe<small>Uber</small></button><button type="button" data-v="otra">Otra provincia<small>Envío</small></button></div></div>
+        <select id="fZone" class="vh" aria-hidden="true" tabindex="-1"><option value="santafe" ${zone === "santafe" ? "selected" : ""}>Santa Fe (envío por Uber)</option><option value="otra" ${zone === "otra" ? "selected" : ""}>Otra provincia</option></select>
+        <div class="seg" role="group" aria-labelledby="fZoneL" data-for="fZone"><button type="button" data-v="santafe">Santa Fe<small>Uber</small></button><button type="button" data-v="otra">Otra provincia<small>Envío</small></button></div></div>
       <div id="gSf">
         <div class="zone-tip">Con tu dirección vemos si te lo mandamos por Uber, cadete o si lo retirás.</div>
         ${fld("fStreet", "Calle y número", f, "Ej: San Martín 1234", 'autocomplete="address-line1"')}
@@ -231,12 +231,12 @@
         ${fld("fCp", "Código postal", f, "Ej: 5152", 'inputmode="numeric" autocomplete="postal-code"')}
         ${fld("fMail", "Email (opcional)", f, "Para el seguimiento del envío", 'type="email" inputmode="email" autocomplete="email"')}
         <div class="field"><label id="fDelL">¿Cómo lo recibís?</label>
-          <select id="fDeliv" class="vh" aria-labelledby="fDelL">${["A domicilio", "En sucursal de Correo Argentino"].map((o) => `<option ${f.deliv === o ? "selected" : ""}>${o}</option>`).join("")}</select>
-          <div class="seg" data-for="fDeliv"><button type="button" data-v="A domicilio">A domicilio</button><button type="button" data-v="En sucursal de Correo Argentino">En sucursal<small>Correo Argentino</small></button></div></div>
+          <select id="fDeliv" class="vh" aria-hidden="true" tabindex="-1">${["A domicilio", "En sucursal de Correo Argentino"].map((o) => `<option ${f.deliv === o ? "selected" : ""}>${o}</option>`).join("")}</select>
+          <div class="seg" role="group" aria-labelledby="fDelL" data-for="fDeliv"><button type="button" data-v="A domicilio">A domicilio</button><button type="button" data-v="En sucursal de Correo Argentino">En sucursal<small>Correo Argentino</small></button></div></div>
       </div>
       <div class="field"><label id="fPayL">¿Cómo pagás?</label>
-        <select id="fPay" class="vh" aria-labelledby="fPayL">${["Transferencia", "Efectivo"].map((o) => `<option ${f.pay === o ? "selected" : ""}>${o}</option>`).join("")}</select>
-        <div class="seg" data-for="fPay"><button type="button" data-v="Transferencia">Transferencia</button><button type="button" data-v="Efectivo">Efectivo</button></div>
+        <select id="fPay" class="vh" aria-hidden="true" tabindex="-1">${["Transferencia", "Efectivo"].map((o) => `<option ${f.pay === o ? "selected" : ""}>${o}</option>`).join("")}</select>
+        <div class="seg" role="group" aria-labelledby="fPayL" data-for="fPay"><button type="button" data-v="Transferencia">Transferencia</button><button type="button" data-v="Efectivo">Efectivo</button></div>
         <span class="hint" id="payHint"></span><div id="payBox"></div></div>
       <div class="field"><label for="fNote">Aclaraciones (opcional)</label><textarea id="fNote" placeholder="Ej: cambio de talle, horario de entrega...">${esc(f.note || "")}</textarea></div>
       </section>
@@ -257,13 +257,16 @@
     document.querySelectorAll('.seg[data-for="fPay"] button').forEach((b) => { const off = onlyTr && b.dataset.v !== "Transferencia"; b.disabled = off; b.classList.toggle("off", off); });
     const pay = $("#fPay").value;
     $("#gSf").hidden = zone !== "santafe"; $("#gOt").hidden = zone === "santafe";
-    const hints = { Transferencia: state.settings.transferInfo ? `Te pasamos el alias para transferir. ${state.settings.transferInfo}` : "Te pasamos el alias por WhatsApp.", Efectivo: "Pagás al recibir." };
+    const hints = { Transferencia: "Te pasamos el alias por WhatsApp.", Efectivo: "Pagás al recibir." };
     $("#payHint").textContent = pay === "Transferencia" ? (onlyTr ? "Para envíos a otras provincias el pago es solo por transferencia." : "") : hints[pay];
-    const alias = (state.settings.transferInfo || "").trim();
+    const raw = (state.settings.transferInfo || "").trim();
+    const m = raw.match(/^alias\s*[:\-]?\s*([\w.\-]{4,})\s*$/i);
+    const alias = m ? m[1] : /^[\w.\-]{4,}$/.test(raw) ? raw : "";
+    const extra = raw && !alias ? raw : ""; // texto libre viejo: se muestra, pero sin botón de copiar
     $("#payBox").innerHTML = pay === "Transferencia" ? `<div class="alias">
         <div class="alias-l">Alias para transferir</div>
-        ${alias ? `<div class="alias-row"><b id="aliasTxt">${esc(alias)}</b><button type="button" id="copyAlias">Copiar</button></div>` : `<div class="alias-row"><b>Te lo pasamos por WhatsApp</b></div>`}
-        <div class="alias-s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 0 1-8-8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg>Hacé la transferencia y mandanos el <b>comprobante por WhatsApp</b> para confirmar tu pedido.</div>
+        ${alias ? `<div class="alias-row"><b id="aliasTxt">${esc(alias)}</b><button type="button" id="copyAlias">Copiar</button></div>` : `<div class="alias-row"><b>${extra ? esc(extra) : "Te lo pasamos por WhatsApp"}</b></div>`}
+        <div class="alias-s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 0 1-8-8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg>Primero mandá tu pedido por WhatsApp. Te confirmamos stock y el total con envío, y <b>recién ahí transferís</b>. Después mandanos el <b>comprobante</b> por el mismo chat.</div>
       </div>` : "";
     const sh = shippingFor(zone), sub = subtotal();
     const total = sub + (sh.known ? sh.cost : 0);
@@ -298,24 +301,33 @@
 
   function saveForm() {
     const o = { zone: $("#fZone").value, pay: $("#fPay").value, deliv: $("#fDeliv").value, note: $("#fNote").value };
-    TXT.forEach((id) => (o[id] = $("#" + id).value));
+    TXT.forEach((id) => { if (id !== "fDni") o[id] = $("#" + id).value; });
+    state.dni = $("#fDni").value; // el DNI solo vive en memoria, no se guarda en el navegador
     localStorage.setItem(FORM_KEY, JSON.stringify(o));
   }
 
   function wireCart() {
     const body = $("#cartBody");
-    const leave = (i, done) => {
-      const row = body.querySelectorAll(".line-item")[i];
+    const removeLine = (i) => {
+      const line = state.cart[i], row = body.querySelectorAll(".line-item")[i];
+      const done = () => { const k = state.cart.indexOf(line); if (k >= 0) state.cart.splice(k, 1); renderCart(); };
       if (!row || reduceMotion()) { done(); return; }
+      if (row.classList.contains("leaving")) return;
       row.classList.add("leaving"); setTimeout(done, 240);
     };
     body.querySelectorAll("[data-inc]").forEach((b) => (b.onclick = () => { state.cart[b.dataset.inc].qty++; state.bump = +b.dataset.inc; renderCart(); }));
-    body.querySelectorAll("[data-dec]").forEach((b) => (b.onclick = () => { const i = +b.dataset.dec, l = state.cart[i]; if (l.qty <= 1) leave(i, () => { state.cart.splice(i, 1); renderCart(); }); else { l.qty--; state.bump = i; renderCart(); } }));
-    body.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { const i = +b.dataset.rm; leave(i, () => { state.cart.splice(i, 1); renderCart(); }); }));
+    body.querySelectorAll("[data-dec]").forEach((b) => (b.onclick = () => { const i = +b.dataset.dec, l = state.cart[i]; if (l.qty <= 1) removeLine(i); else { l.qty--; state.bump = i; renderCart(); } }));
+    body.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { removeLine(+b.dataset.rm); }));
     [...TXT, "fZone", "fPay", "fDeliv", "fNote"].map((id) => "#" + id).forEach((s) => $(s).addEventListener("input", () => { saveForm(); syncForm(); }));
     body.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => { const sel = $("#" + b.parentElement.dataset.for); sel.value = b.dataset.v; sel.dispatchEvent(new Event("input")); }));
     $("#sendWa").onclick = sendWhatsApp;
-    body.onclick = (e) => { const c = e.target.closest("#copyAlias"); if (!c) return; const t = $("#aliasTxt").textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(() => { const r = document.createRange(); r.selectNodeContents($("#aliasTxt")); const se = getSelection(); se.removeAllRanges(); se.addRange(r); }); c.textContent = "¡Copiado!"; c.classList.add("done"); setTimeout(() => { c.textContent = "Copiar"; c.classList.remove("done"); }, 1800); };
+    body.onclick = (e) => {
+      const c = e.target.closest("#copyAlias"); if (!c) return;
+      const t = $("#aliasTxt").textContent;
+      const ok = () => { c.textContent = "¡Copiado!"; c.classList.add("done"); setTimeout(() => { c.textContent = "Copiar"; c.classList.remove("done"); }, 1800); };
+      const manual = () => { const r = document.createRange(); r.selectNodeContents($("#aliasTxt")); const se = getSelection(); se.removeAllRanges(); se.addRange(r); let done = false; try { done = document.execCommand("copy"); } catch (_) {} if (done) ok(); else { c.textContent = "Copiá a mano"; setTimeout(() => (c.textContent = "Copiar"), 2500); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, manual); else manual();
+    };
   }
 
   function sendWhatsApp() {
