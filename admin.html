@@ -43,7 +43,7 @@
       <div class="set-rows">
         <button type="button" data-openset="txt"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/></svg></span><span><b>Banner de texto</b><small>Se usa si no hay banners con imagen</small></span><span class="chev" aria-hidden="true">›</span></button>
         <button type="button" data-openset="wa"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span><b>WhatsApp y redes</b><small>Número, Instagram y cartel de arriba</small></span><span class="chev" aria-hidden="true">›</span></button>
-        <button type="button" data-openset="env"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><span><b>Envíos y pagos</b><small>Montos de envío y texto de transferencias</small></span><span class="chev" aria-hidden="true">›</span></button>
+        <button type="button" data-openset="env"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><span><b>Pagos</b><small>Alias para transferencias</small></span><span class="chev" aria-hidden="true">›</span></button>
         <button type="button" data-openset="lnk"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg></span><span><b>Tu link para Instagram</b><small>Para poner en la bio</small></span><span class="chev" aria-hidden="true">›</span></button>
         <button type="button" data-openset="ses"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg></span><span><b>Sesión</b><small>Cerrar sesión</small></span><span class="chev" aria-hidden="true">›</span></button>
       </div>
@@ -120,12 +120,15 @@
     </section>
 
     <!-- Hoja: Envíos y pagos -->
-    <section class="sheet set-sec" id="sec-env" role="dialog" aria-modal="true" aria-label="Envíos y pagos">
-      <div class="sheet-head"><h2>Envíos y pagos</h2><button class="x" data-setclose aria-label="Cerrar">×</button></div>
+    <section class="sheet set-sec" id="sec-env" role="dialog" aria-modal="true" aria-label="Pagos">
+      <div class="sheet-head"><h2>Pagos</h2><button class="x" data-setclose aria-label="Cerrar">×</button></div>
       <div class="sheet-body">
-        <div class="field"><label for="sShipSF">Envío en Santa Fe (Uber) – monto fijo</label><input id="sShipSF" inputmode="numeric"><span class="hint">Dejalo en 0 si lo coordinás con cada cliente según la zona.</span></div>
-        <div class="field"><label for="sShipOther">Envío al resto del país – monto fijo</label><input id="sShipOther" inputmode="numeric"></div>
-        <div class="field"><label for="sTransfer">Texto extra para transferencias (opcional)</label><input id="sTransfer" placeholder="Ej: Alias: pilcha.ritmo"></div>
+        <div class="field" hidden><label for="sShipSF">Envío en Santa Fe (Uber) – monto fijo</label><input id="sShipSF" inputmode="numeric"><span class="hint">Dejalo en 0 si lo coordinás con cada cliente según la zona.</span></div>
+        <div class="field" hidden><label for="sShipOther">Envío al resto del país – monto fijo</label><input id="sShipOther" inputmode="numeric"></div>
+        <div class="field"><label for="sTransfer">Alias para transferencias</label><input id="sTransfer" placeholder="Ej: pilcha.ritmo" autocapitalize="off"><span class="hint">Se le muestra al cliente en el pedido, con un botón para copiarlo. El envío se lo avisás vos por WhatsApp.</span></div>
+        <div class="field"><label for="sLegal">Nombre o razón social (aparece en el pie de la tienda)</label><input id="sLegal" placeholder="Ej: Juan Pérez"></div>
+        <div class="field"><label for="sCuit">CUIT / CUIL</label><input id="sCuit" inputmode="numeric" placeholder="Ej: 20-12345678-9"></div>
+        <div class="field"><label for="sMail">Email de contacto (opcional)</label><input id="sMail" type="email" inputmode="email" autocapitalize="off"></div>
       </div>
       <div class="sheet-foot"><button class="btn btn-red btn-block js-save">Guardar</button></div>
     </section>

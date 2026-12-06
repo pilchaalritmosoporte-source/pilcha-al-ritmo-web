@@ -22,6 +22,9 @@
     shippingSantaFe: 0,          // 0 = se coordina por WhatsApp
     shippingSantaFeNote: "Envío por Uber, se coordina según tu zona",
     shippingOther: 6000,          // tarifa fija resto del país
+    legalName: "",                // razón social o nombre del titular (opcional)
+    cuit: "",
+    contactEmail: "",
     transferInfo: "",             // alias / CBU opcional
     proof: { title: "Clientes", text: "", items: [] }, // items: [{ image, caption }]
     slides: [],                   // banners con imagen: [{ image, imageDesktop, link }]

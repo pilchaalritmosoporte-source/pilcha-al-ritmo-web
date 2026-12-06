@@ -21,7 +21,7 @@
     </button>
     <img class="logo" src="assets/logo.png" alt="Pilcha al Ritmo">
     <button class="icon-btn cart-btn" id="openCart" aria-label="Ver mi pedido">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h2.7l2.1 11h10.4l2-8H6"/><circle cx="9" cy="19.5" r="1.6"/><circle cx="17" cy="19.5" r="1.6"/></svg>
       <span class="badge-count hidden" id="cartCount">0</span>
     </button>
   </header>
@@ -69,11 +69,36 @@
     <a class="btn btn-ghost proof-ig hidden" id="proofIg" href="#" target="_blank" rel="noopener">Ver más en Instagram</a>
   </section>
 
+  <section class="faq" id="faq" aria-labelledby="faqTitle">
+    <h2 class="section-title" id="faqTitle">Preguntas frecuentes</h2>
+    <p class="faq-sub">Lo que más nos preguntan antes de comprar</p>
+    <div class="faq-list">
+      <details><summary>¿Cómo hago un pedido?</summary><div class="faq-a"><ol><li>Elegí la prenda y el talle y tocá <b>Agregar al pedido</b>.</li><li>Abrí el carrito y completá tus datos.</li><li>Tocá <b>Enviar pedido por WhatsApp</b> y te confirmamos disponibilidad.</li></ol><p>No hace falta registrarte ni crear cuenta.</p></div></details>
+      <details><summary>¿Cómo se paga?</summary><div class="faq-a"><p><b>Transferencia</b> a todo el país: te pasamos el alias y nos mandás el comprobante por WhatsApp. <b>Efectivo</b> solo en Santa Fe, al recibir.</p></div></details>
+      <details><summary>¿Hacen envíos? ¿Cuánto cuestan?</summary><div class="faq-a"><p>Sí, a todo el país por Correo Argentino, a domicilio o a sucursal. En Santa Fe vemos con tu dirección si va por Uber, cadete o lo retirás. <b>El costo del envío te lo decimos por WhatsApp</b> antes de despachar.</p></div></details>
+      <details><summary>¿Qué datos necesito para un envío a otra provincia?</summary><div class="faq-a"><p>Nombre y apellido, DNI, teléfono, dirección, localidad, provincia y código postal. Los pedís en el carrito y llegan en tu mensaje.</p></div></details>
+      <details><summary>¿Cuándo sale y cuándo me llega?</summary><div class="faq-a"><p>Preparamos tu pedido una vez confirmado el pago y te avisamos por WhatsApp cuando sale. El tiempo de entrega depende del correo y de tu zona.</p></div></details>
+      <details><summary>¿Cómo sé qué talle elegir?</summary><div class="faq-a"><p>Escribinos por <a data-wa href="#" target="_blank" rel="noopener">WhatsApp</a> con tu altura y peso y te recomendamos el talle.</p></div></details>
+      <details><summary>¿Las prendas son únicas?</summary><div class="faq-a"><p>Muchas sí: cuando se venden, no se reponen. En cada talle ves cuántas quedan.</p></div></details>
+      <details><summary>¿Puedo cambiar o devolver una prenda?</summary><div class="faq-a"><p>Podés cambiar el talle dentro de los 10 días de recibida, sin uso y con etiquetas, según stock. Si llegó con una falla, la cambiamos o te devolvemos el dinero. También podés <button type="button" class="faq-link" data-legal="arrepentimiento">arrepentirte de tu compra</button> en 10 días.</p></div></details>
+      <details><summary>¿Y si el pedido tiene algún problema?</summary><div class="faq-a"><p>Escribinos por <a data-wa href="#" target="_blank" rel="noopener">WhatsApp</a> con tu nombre y fotos del problema y lo resolvemos.</p></div></details>
+    </div>
+  </section>
+
   <footer class="footer">
     <img class="f-logo" src="assets/logo.png" alt="Pilcha al Ritmo">
     <p>Pedidos y consultas por <a id="footWa" href="#">WhatsApp</a> · <a id="footIg" href="#">Instagram</a></p>
-    <div class="pay"><span>Transferencia</span><span>Mercado Pago</span><span>Efectivo en Santa Fe</span></div>
+    <div class="pay"><span>Transferencia</span><span>Efectivo en Santa Fe</span></div>
     <p>Envíos a todo el país · Santa Fe por Uber</p>
+    <nav class="f-links" aria-label="Información legal">
+      <button type="button" data-legal="terminos">Términos y condiciones</button>
+      <button type="button" data-legal="privacidad">Política de privacidad</button>
+      <button type="button" data-legal="arrepentimiento">Botón de arrepentimiento</button>
+    </nav>
+    <a class="f-consumer" href="https://www.argentina.gob.ar/produccion/defensadelconsumidor/formulario" target="_blank" rel="noopener">Defensa de las y los Consumidores · Para reclamos ingresá acá</a>
+    <p class="f-owner" id="footOwner" hidden></p>
+    <p class="f-copy">© <span id="footYear"></span> Pilcha al Ritmo. Todos los derechos reservados. Los precios están expresados en pesos argentinos.</p>
+    <p class="f-credit">Diseño y desarrollo por <a href="https://www.instagram.com/alinex.systems/" target="_blank" rel="noopener">Alinex Systems</a></p>
   </footer>
 
   <button class="fab-cart" id="fab">
@@ -86,6 +111,12 @@
     <div class="sheet-head"><span></span><button class="x" data-close aria-label="Cerrar">×</button></div>
     <div class="sheet-body" id="productBody"></div>
     <div class="sheet-foot"><button class="btn btn-red btn-block" id="addBtn" disabled>Elegí un talle</button><div class="add-micro" id="addMicro">Sin registrarte · Confirmás todo por WhatsApp</div></div>
+  </section>
+
+  <!-- Hoja legal -->
+  <section class="sheet" id="legalSheet" role="dialog" aria-modal="true" aria-label="Información legal">
+    <div class="sheet-head"><h2 id="legalTitle"></h2><button class="x" data-close aria-label="Cerrar">×</button></div>
+    <div class="sheet-body legal" id="legalBody"></div>
   </section>
 
   <!-- Hoja de carrito -->

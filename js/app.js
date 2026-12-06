@@ -122,7 +122,7 @@
     const badge = soldAll ? "" : low ? `<span class="p-chip low pa" style="--d:0"><span class="p-dot"></span>${p.unique ? "Pieza única · " : ""}Últimas unidades</span>`
       : p.unique ? `<span class="p-chip low pa" style="--d:0"><span class="p-dot"></span>Pieza única</span>`
       : `<span class="p-chip ok pa" style="--d:0"><span class="p-dot"></span>En stock · quedan ${total}</span>`;
-    const tick = "Envíos a todo el país ✦ Santa Fe por Uber ✦ Transferencia · Mercado Pago · Efectivo ✦ Confirmás por WhatsApp ✦ ";
+    const tick = "Envíos a todo el país ✦ Santa Fe por Uber ✦ Transferencia · Efectivo en Santa Fe ✦ Confirmás por WhatsApp ✦ ";
     const waNum = Store.normalizeWa(state.settings.whatsapp);
     const waAsk = `https://wa.me/${waNum}?text=${encodeURIComponent("Hola! Una consulta sobre " + p.name + " (" + money(p.price) + ")")}`;
     $("#productBody").innerHTML = `
@@ -141,7 +141,7 @@
       <div class="trust">
         <div class="tr pa" style="--d:5"><span class="ti">${IC.truck}</span><span><b>Envíos a todo el país</b><small>Te avisamos por WhatsApp cuando sale</small></span></div>
         <div class="tr pa" style="--d:6"><span class="ti">${IC.pin}</span><span><b>Santa Fe por Uber</b><small>Coordinamos la entrega con vos</small></span></div>
-        <div class="tr pa" style="--d:7"><span class="ti">${IC.card}</span><span><b>Transferencia, Mercado Pago o efectivo</b><small>Efectivo solo en Santa Fe</small></span></div>
+        <div class="tr pa" style="--d:7"><span class="ti">${IC.card}</span><span><b>Transferencia o efectivo</b><small>Efectivo solo en Santa Fe</small></span></div>
       </div>`;
     const btn = $("#addBtn");
     btn.disabled = true; btn.classList.remove("ready"); btn.textContent = soldAll ? "Agotado" : "Elegí un talle";
@@ -174,13 +174,17 @@
   });
 
   /* ---------- carrito UI ---------- */
+  // El envío no tiene precio fijo: se lo decimos a cada cliente por WhatsApp
   function shippingFor(zone) {
-    const s = state.settings;
-    if (zone === "santafe") return { cost: Number(s.shippingSantaFe) || 0, text: Number(s.shippingSantaFe) > 0 ? money(s.shippingSantaFe) : "A coordinar (Uber)", known: Number(s.shippingSantaFe) > 0 };
-    return { cost: Number(s.shippingOther) || 0, text: money(s.shippingOther), known: true };
+    return { cost: 0, text: "Te lo decimos por WhatsApp", known: false };
   }
 
   const form = () => { try { return JSON.parse(localStorage.getItem(FORM_KEY)) || {}; } catch { return {}; } };
+
+  const fld = (id, label, f, ph, extra = "") => `<div class="field"><label for="${id}">${label}</label><input id="${id}" ${extra} value="${esc(f[id] || "")}" placeholder="${esc(ph)}"></div>`;
+  const TXT = ["fName", "fPhone", "fStreet", "fBarrio", "fRef", "fDni", "fStreet2", "fLoc", "fProv", "fCp", "fMail"];
+  const REQ = (zone) => zone === "santafe" ? ["fName", "fPhone", "fStreet", "fBarrio"] : ["fName", "fPhone", "fDni", "fStreet2", "fLoc", "fProv", "fCp"];
+  const REQ_MSG = { fName: "tu nombre", fPhone: "tu teléfono", fStreet: "tu calle y número", fBarrio: "tu barrio", fDni: "tu DNI", fStreet2: "tu calle y número", fLoc: "tu localidad", fProv: "tu provincia", fCp: "tu código postal" };
 
   function renderCart() {
     reconcileCart(); saveCart();
@@ -194,6 +198,8 @@
     const f = form();
     const zone = f.zone || "santafe";
     body.innerHTML = `
+      <div class="stp" id="stp" aria-hidden="true"><span id="st1" class="on"><i>1</i>Pedido</span><u></u><span id="st2"><i>2</i>Datos</span><u></u><span id="st3"><i>3</i>Envío y pago</span></div>
+      <section class="cs"><div class="step-title"><b>1</b>Tu pedido<em>${state.cart.reduce((a, l) => a + l.qty, 0)} ${state.cart.reduce((a, l) => a + l.qty, 0) === 1 ? "prenda" : "prendas"}</em></div>
       ${state.cart.map((l, i) => { const p = find(l.id); const max = p.sizes[l.size];
         return `<div class="line-item">
           <img src="${esc(p.images[0] || "")}" alt="">
@@ -201,52 +207,122 @@
             <div class="stepper"><button data-dec="${i}" aria-label="Menos">−</button><span>${l.qty}</span><button data-inc="${i}" ${l.qty >= max ? "disabled" : ""} aria-label="Más">+</button></div></div>
           <div class="p">${money(p.price * l.qty)}<button class="rm" data-rm="${i}">Quitar</button></div>
         </div>`; }).join("")}
-      <div class="form-title">Tus datos</div>
+      </section>
+      <section class="cs"><div class="step-title"><b>2</b>Tus datos</div>
       <div class="field"><label for="fName">Nombre y apellido</label><input id="fName" autocomplete="name" value="${esc(f.name || "")}" placeholder="Ej: Sofía Pérez"></div>
-      <div class="field"><label for="fZone">¿Dónde lo recibís?</label>
-        <select id="fZone"><option value="santafe" ${zone === "santafe" ? "selected" : ""}>Santa Fe (envío por Uber)</option><option value="otra" ${zone === "otra" ? "selected" : ""}>Otra provincia</option></select></div>
-      <div class="field"><label for="fPlace" id="fPlaceL"></label><input id="fPlace" value="${esc(f.place || "")}"></div>
-      <div class="field"><label for="fPay">¿Cómo pagás?</label>
-        <select id="fPay">${["Transferencia", "Mercado Pago", "Efectivo"].map((o) => `<option ${f.pay === o ? "selected" : ""}>${o}</option>`).join("")}</select>
-        <span class="hint" id="payHint"></span></div>
+      ${fld("fPhone", "WhatsApp / teléfono", f, "Ej: 342 1234567", 'type="tel" inputmode="tel" autocomplete="tel"')}
+      </section>
+      <section class="cs"><div class="step-title"><b>3</b>Envío y pago</div>
+      <div class="field"><label id="fZoneL">¿Dónde lo recibís?</label>
+        <select id="fZone" class="vh" aria-labelledby="fZoneL"><option value="santafe" ${zone === "santafe" ? "selected" : ""}>Santa Fe (envío por Uber)</option><option value="otra" ${zone === "otra" ? "selected" : ""}>Otra provincia</option></select>
+        <div class="seg" data-for="fZone"><button type="button" data-v="santafe">Santa Fe<small>Uber</small></button><button type="button" data-v="otra">Otra provincia<small>Envío</small></button></div></div>
+      <div id="gSf">
+        <div class="zone-tip">Con tu dirección vemos si te lo mandamos por Uber, cadete o si lo retirás.</div>
+        ${fld("fStreet", "Calle y número", f, "Ej: San Martín 1234", 'autocomplete="address-line1"')}
+        ${fld("fBarrio", "Barrio", f, "Ej: Candioti")}
+        ${fld("fRef", "Piso, depto o referencias (opcional)", f, "Ej: Depto 2B, portón negro")}
+      </div>
+      <div id="gOt">
+        <div class="zone-tip">Enviamos por Correo Argentino. El precio del envío te lo pasamos por WhatsApp.</div>
+        ${fld("fDni", "DNI", f, "Sin puntos", 'inputmode="numeric"')}
+        ${fld("fStreet2", "Calle y número", f, "Ej: Belgrano 456", 'autocomplete="address-line1"')}
+        ${fld("fLoc", "Localidad", f, "Ej: Villa Carlos Paz")}
+        ${fld("fProv", "Provincia", f, "Ej: Córdoba", 'autocomplete="address-level1"')}
+        ${fld("fCp", "Código postal", f, "Ej: 5152", 'inputmode="numeric" autocomplete="postal-code"')}
+        ${fld("fMail", "Email (opcional)", f, "Para el seguimiento del envío", 'type="email" inputmode="email" autocomplete="email"')}
+        <div class="field"><label id="fDelL">¿Cómo lo recibís?</label>
+          <select id="fDeliv" class="vh" aria-labelledby="fDelL">${["A domicilio", "En sucursal de Correo Argentino"].map((o) => `<option ${f.deliv === o ? "selected" : ""}>${o}</option>`).join("")}</select>
+          <div class="seg" data-for="fDeliv"><button type="button" data-v="A domicilio">A domicilio</button><button type="button" data-v="En sucursal de Correo Argentino">En sucursal<small>Correo Argentino</small></button></div></div>
+      </div>
+      <div class="field"><label id="fPayL">¿Cómo pagás?</label>
+        <select id="fPay" class="vh" aria-labelledby="fPayL">${["Transferencia", "Efectivo"].map((o) => `<option ${f.pay === o ? "selected" : ""}>${o}</option>`).join("")}</select>
+        <div class="seg" data-for="fPay"><button type="button" data-v="Transferencia">Transferencia</button><button type="button" data-v="Efectivo">Efectivo</button></div>
+        <span class="hint" id="payHint"></span><div id="payBox"></div></div>
       <div class="field"><label for="fNote">Aclaraciones (opcional)</label><textarea id="fNote" placeholder="Ej: cambio de talle, horario de entrega...">${esc(f.note || "")}</textarea></div>
+      </section>
       <div class="totals" id="totals"></div>`;
-    foot.innerHTML = `<button class="btn btn-wa btn-block" id="sendWa">
+    foot.innerHTML = `<div class="foot-total" id="footTotal"></div><button class="btn btn-wa btn-block" id="sendWa">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-1.7-.8-2.8-1.5-3.9-3.4-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2z"/></svg>
-      Enviar pedido por WhatsApp</button>`;
+      <span id="sendWaTxt">Enviar pedido por WhatsApp</span></button>
+      <div class="add-micro">No pagás nada ahora · Confirmás todo por WhatsApp</div>`;
     syncForm(); wireCart();
+    if (state.bump != null) { const sp = body.querySelectorAll(".stepper span")[state.bump]; if (sp) sp.classList.add("bump"); state.bump = null; }
   }
 
   function syncForm() {
-    const zone = $("#fZone").value, pay = $("#fPay").value;
-    $("#fPlaceL").textContent = zone === "santafe" ? "Barrio / dirección" : "Provincia y localidad";
-    $("#fPlace").placeholder = zone === "santafe" ? "Ej: Barrio Candioti, Santa Fe capital" : "Ej: Córdoba, Villa Carlos Paz";
-    const hints = { Transferencia: state.settings.transferInfo ? `Te pasamos el alias para transferir. ${state.settings.transferInfo}` : "Te pasamos el alias por WhatsApp.", "Mercado Pago": "Te mandamos el link de pago por WhatsApp.", Efectivo: zone === "santafe" ? "Pagás al recibir." : "Efectivo solo disponible en Santa Fe." };
-    $("#payHint").textContent = hints[pay];
+    const zone = $("#fZone").value;
+    // otra provincia: solo transferencia
+    if (zone !== "santafe" && $("#fPay").value !== "Transferencia") { $("#fPay").value = "Transferencia"; saveForm(); }
+    const onlyTr = zone !== "santafe";
+    document.querySelectorAll('.seg[data-for="fPay"] button').forEach((b) => { const off = onlyTr && b.dataset.v !== "Transferencia"; b.disabled = off; b.classList.toggle("off", off); });
+    const pay = $("#fPay").value;
+    $("#gSf").hidden = zone !== "santafe"; $("#gOt").hidden = zone === "santafe";
+    const hints = { Transferencia: state.settings.transferInfo ? `Te pasamos el alias para transferir. ${state.settings.transferInfo}` : "Te pasamos el alias por WhatsApp.", Efectivo: "Pagás al recibir." };
+    $("#payHint").textContent = pay === "Transferencia" ? (onlyTr ? "Para envíos a otras provincias el pago es solo por transferencia." : "") : hints[pay];
+    const alias = (state.settings.transferInfo || "").trim();
+    $("#payBox").innerHTML = pay === "Transferencia" ? `<div class="alias">
+        <div class="alias-l">Alias para transferir</div>
+        ${alias ? `<div class="alias-row"><b id="aliasTxt">${esc(alias)}</b><button type="button" id="copyAlias">Copiar</button></div>` : `<div class="alias-row"><b>Te lo pasamos por WhatsApp</b></div>`}
+        <div class="alias-s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 0 1-8-8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg>Hacé la transferencia y mandanos el <b>comprobante por WhatsApp</b> para confirmar tu pedido.</div>
+      </div>` : "";
     const sh = shippingFor(zone), sub = subtotal();
+    const total = sub + (sh.known ? sh.cost : 0);
     $("#totals").innerHTML = `
       <div class="row"><span>Subtotal</span><span>${money(sub)}</span></div>
       <div class="row"><span>Envío</span><span>${sh.text}</span></div>
-      <div class="row total"><span>Total${sh.known ? "" : " (+ envío)"}</span><span>${money(sub + (sh.known ? sh.cost : 0))}</span></div>`;
+      <div class="row total"><span>Total${sh.known ? "" : " (+ envío)"}</span><span id="totalNum">${money(total)}</span></div>`;
+    $("#footTotal").innerHTML = `<span>Total${sh.known ? "" : " (+ envío)"}</span><b id="footNum">${money(total)}</b>`;
+    document.querySelectorAll(".seg").forEach((g) => { const v = $("#" + g.dataset.for).value; g.querySelectorAll("button").forEach((b) => { const on = b.dataset.v === v; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); });
+    const d2 = !!$("#fName").value.trim(), d3 = REQ(zone).slice(2).every((id) => $("#" + id).value.trim());
+    $("#st2").classList.toggle("on", d2); $("#st3").classList.toggle("on", d3);
+    $("#stp").style.setProperty("--p", ((d2 + d3) / 2 * 100) + "%"); $("#st2").classList.toggle("done", d2); $("#st3").classList.toggle("done", d3);
+    tweenTotal(total);
+    // botón: se "enciende" cuando los datos están completos
+    const ok = REQ(zone).every((id) => $("#" + id).value.trim()) && !(pay === "Efectivo" && zone !== "santafe");
+    const wa = $("#sendWa"), was = wa.classList.contains("ready");
+    wa.classList.toggle("ready", !!ok); wa.classList.toggle("incomplete", !ok);
+    $("#sendWaTxt").textContent = ok ? "Enviar pedido por WhatsApp" : "Completá tus datos para enviar";
+    if (ok && !was) { wa.classList.remove("pop"); void wa.offsetWidth; wa.classList.add("pop"); }
+  }
+
+  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function tweenTotal(to) {
+    const els = [$("#totalNum"), $("#footNum")].filter(Boolean); const from = state.lastTotal;
+    state.lastTotal = to;
+    if (!els.length || from == null || from === to || reduceMotion()) return;
+    const t0 = performance.now(), dur = 380;
+    els.forEach((el) => el.classList.add("tick"));
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); els.forEach((el) => (el.textContent = money(Math.round(from + (to - from) * e)))); if (k < 1) requestAnimationFrame(step); else els.forEach((el) => el.classList.remove("tick")); };
+    requestAnimationFrame(step);
   }
 
   function saveForm() {
-    localStorage.setItem(FORM_KEY, JSON.stringify({ name: $("#fName").value, zone: $("#fZone").value, place: $("#fPlace").value, pay: $("#fPay").value, note: $("#fNote").value }));
+    const o = { zone: $("#fZone").value, pay: $("#fPay").value, deliv: $("#fDeliv").value, note: $("#fNote").value };
+    TXT.forEach((id) => (o[id] = $("#" + id).value));
+    localStorage.setItem(FORM_KEY, JSON.stringify(o));
   }
 
   function wireCart() {
     const body = $("#cartBody");
-    body.querySelectorAll("[data-inc]").forEach((b) => (b.onclick = () => { state.cart[b.dataset.inc].qty++; renderCart(); }));
-    body.querySelectorAll("[data-dec]").forEach((b) => (b.onclick = () => { const l = state.cart[b.dataset.dec]; l.qty--; if (l.qty <= 0) state.cart.splice(b.dataset.dec, 1); renderCart(); }));
-    body.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { state.cart.splice(b.dataset.rm, 1); renderCart(); }));
-    ["#fName", "#fZone", "#fPlace", "#fPay", "#fNote"].forEach((s) => $(s).addEventListener("input", () => { saveForm(); syncForm(); }));
+    const leave = (i, done) => {
+      const row = body.querySelectorAll(".line-item")[i];
+      if (!row || reduceMotion()) { done(); return; }
+      row.classList.add("leaving"); setTimeout(done, 240);
+    };
+    body.querySelectorAll("[data-inc]").forEach((b) => (b.onclick = () => { state.cart[b.dataset.inc].qty++; state.bump = +b.dataset.inc; renderCart(); }));
+    body.querySelectorAll("[data-dec]").forEach((b) => (b.onclick = () => { const i = +b.dataset.dec, l = state.cart[i]; if (l.qty <= 1) leave(i, () => { state.cart.splice(i, 1); renderCart(); }); else { l.qty--; state.bump = i; renderCart(); } }));
+    body.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { const i = +b.dataset.rm; leave(i, () => { state.cart.splice(i, 1); renderCart(); }); }));
+    [...TXT, "fZone", "fPay", "fDeliv", "fNote"].map((id) => "#" + id).forEach((s) => $(s).addEventListener("input", () => { saveForm(); syncForm(); }));
+    body.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => { const sel = $("#" + b.parentElement.dataset.for); sel.value = b.dataset.v; sel.dispatchEvent(new Event("input")); }));
     $("#sendWa").onclick = sendWhatsApp;
+    body.onclick = (e) => { const c = e.target.closest("#copyAlias"); if (!c) return; const t = $("#aliasTxt").textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(() => { const r = document.createRange(); r.selectNodeContents($("#aliasTxt")); const se = getSelection(); se.removeAllRanges(); se.addRange(r); }); c.textContent = "¡Copiado!"; c.classList.add("done"); setTimeout(() => { c.textContent = "Copiar"; c.classList.remove("done"); }, 1800); };
   }
 
   function sendWhatsApp() {
-    const name = $("#fName").value.trim(), place = $("#fPlace").value.trim(), zone = $("#fZone").value, pay = $("#fPay").value, note = $("#fNote").value.trim();
-    if (!name) { toast("Poné tu nombre para armar el pedido", true); $("#fName").focus(); return; }
-    if (!place) { toast(zone === "santafe" ? "Poné tu barrio o dirección" : "Poné tu provincia y localidad", true); $("#fPlace").focus(); return; }
+    const v = (id) => $("#" + id).value.trim();
+    const name = v("fName"), zone = $("#fZone").value, pay = $("#fPay").value, note = v("fNote");
+    const miss = REQ(zone).find((id) => !v(id));
+    if (miss) { toast("Poné " + REQ_MSG[miss] + " para armar el pedido", true); $("#" + miss).focus(); return; }
     if (pay === "Efectivo" && zone !== "santafe") { toast("El pago en efectivo es solo para Santa Fe", true); return; }
 
     const sh = shippingFor(zone), sub = subtotal();
@@ -256,11 +332,30 @@
       "¡Hola! Quiero hacer este pedido 🛍️", "",
       ...lines, "",
       `Subtotal: ${money(sub)}`,
-      `Envío: ${sh.text}`,
+      "Envío: a confirmar por WhatsApp",
       `TOTAL: ${money(total)}${sh.known ? "" : " + envío"}`, "",
-      `Nombre: ${name}`,
-      `Zona: ${zone === "santafe" ? "Santa Fe" : "Otra provincia"} – ${place}`,
+      ...(zone === "santafe" ? [
+        "DATOS DEL CLIENTE (Santa Fe)",
+        `Nombre: ${name}`,
+        `Teléfono: ${v("fPhone")}`,
+        `Dirección: ${v("fStreet")}`,
+        `Barrio: ${v("fBarrio")}`,
+        v("fRef") ? `Referencias: ${v("fRef")}` : null
+      ] : [
+        "DATOS PARA ENVÍO POR CORREO ARGENTINO",
+        `Nombre y apellido: ${name}`,
+        `DNI: ${v("fDni")}`,
+        `Teléfono: ${v("fPhone")}`,
+        v("fMail") ? `Email: ${v("fMail")}` : null,
+        `Dirección: ${v("fStreet2")}`,
+        `Localidad: ${v("fLoc")}`,
+        `Provincia: ${v("fProv")}`,
+        `Código postal: ${v("fCp")}`,
+        `Entrega: ${$("#fDeliv").value}`
+      ]),
+      "",
       `Pago: ${pay}`,
+      pay === "Transferencia" ? "Te mando el comprobante de la transferencia por acá 📎" : null,
       note ? `Aclaraciones: ${note}` : null, "",
       "¿Me confirmás disponibilidad? ¡Gracias!"
     ].filter((x) => x !== null).join("\n");
@@ -268,6 +363,26 @@
     const num = Store.normalizeWa(state.settings.whatsapp);
     window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   }
+
+  /* ---------- textos legales ---------- */
+  function legalDocs() {
+    const st = state.settings, wa = `https://wa.me/${Store.normalizeWa(st.whatsapp)}`;
+    const owner = [st.legalName, st.cuit ? "CUIT " + st.cuit : ""].filter(Boolean).join(" · ");
+    return {
+      como: ["Cómo comprar", `<ol><li>Elegí la prenda y el talle y tocá <b>Agregar al pedido</b>.</li><li>Abrí el carrito, completá tus datos y elegí cómo recibirlo y pagarlo.</li><li>Tocá <b>Enviar pedido por WhatsApp</b>: se arma el mensaje con todo tu pedido.</li><li>Te confirmamos disponibilidad y el costo del envío por WhatsApp.</li><li>Si pagás por transferencia, mandanos el comprobante por el mismo chat. Preparamos y despachamos tu pedido.</li></ol><p>No hace falta registrarte ni crear una cuenta.</p>`],
+      envios: ["Envíos y pagos", `<h3>Envíos</h3><ul><li><b>Santa Fe:</b> con tu dirección vemos la mejor opción (Uber, cadete o retiro) y te avisamos el costo por WhatsApp.</li><li><b>Resto del país:</b> enviamos por Correo Argentino, a domicilio o a sucursal. Necesitamos tus datos completos (DNI, dirección, código postal). El costo te lo informamos por WhatsApp antes de despachar.</li><li>Cuando tu pedido sale, te avisamos por WhatsApp.</li></ul><h3>Formas de pago</h3><ul><li><b>Transferencia bancaria:</b> a todo el país. Enviá el comprobante por WhatsApp para confirmar tu pedido.</li><li><b>Efectivo:</b> solo en Santa Fe, al recibir.</li></ul><p>Los pedidos se despachan una vez confirmado el pago. Los precios pueden cambiar sin previo aviso; el precio vigente es el de tu pedido confirmado.</p>`],
+      cambios: ["Cambios y devoluciones", `<ul><li><b>Cambios de talle:</b> escribinos por <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a> dentro de los 10 días de recibida la prenda. Tiene que estar sin uso, con etiquetas y en perfecto estado. Sujeto a disponibilidad de stock.</li><li><b>Prenda con falla:</b> si llegó con un defecto, la cambiamos o devolvemos tu dinero. Mandanos fotos por WhatsApp.</li><li><b>Piezas únicas:</b> al venderse no se reponen; el cambio depende de que haya otro talle o prenda disponible.</li><li>El costo del envío del cambio por talle lo cubre quien lo solicita, salvo falla de la prenda o error nuestro.</li></ul><p>Podés ejercer además el derecho de arrepentimiento (ver <b>Botón de arrepentimiento</b>).</p>`],
+      terminos: ["Términos y condiciones", `<p>Al realizar un pedido en este sitio aceptás estos términos.</p><h3>1. El sitio</h3><p>Pilcha al Ritmo es un catálogo online de indumentaria. Los pedidos se confirman y concretan por WhatsApp.</p><h3>2. Pedidos y stock</h3><p>Enviar un pedido no implica compra confirmada: se confirma cuando verificamos disponibilidad y acordamos envío y pago. Si una prenda se agotó, te avisamos y te ofrecemos alternativas o la devolución de lo abonado.</p><h3>3. Precios</h3><p>Los precios son en pesos argentinos. El costo de envío se informa aparte antes de concretar la compra.</p><h3>4. Imágenes</h3><p>Las fotos son ilustrativas; los colores pueden variar levemente según la pantalla.</p><h3>5. Derechos del consumidor</h3><p>Rige la Ley 24.240 de Defensa del Consumidor. Tenés derecho a arrepentirte de tu compra dentro de los 10 días corridos de recibida, conforme al art. 34 de dicha ley.</p><h3>6. Jurisdicción</h3><p>Ante cualquier controversia, los consumidores podrán acudir a los tribunales ordinarios de su domicilio real.</p>${owner ? `<p><b>Titular:</b> ${esc(owner)}</p>` : ""}`],
+      privacidad: ["Política de privacidad", `<p>Cuidamos tus datos personales conforme a la Ley 25.326 de Protección de Datos Personales.</p><h3>Qué datos pedimos</h3><p>Nombre, teléfono, dirección y, para envíos a otras provincias, DNI y código postal. Solo los usamos para preparar, enviar y coordinar tu pedido.</p><h3>Cómo se usan</h3><ul><li>Se envían a nuestro WhatsApp cuando mandás el pedido.</li><li>En tu dispositivo guardamos lo que escribís en el formulario para que no tengas que repetirlo. No se envía a ningún servidor.</li><li>No vendemos ni cedemos tus datos a terceros, salvo lo necesario para el envío (por ejemplo, el correo).</li></ul><h3>Tus derechos</h3><p>Podés pedir acceso, rectificación o supresión de tus datos escribiéndonos por <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>. La Agencia de Acceso a la Información Pública (AAIP), en su carácter de órgano de control de la Ley 25.326, tiene la atribución de atender las denuncias y reclamos que se interpongan en relación al incumplimiento de las normas sobre protección de datos personales.</p>`],
+      arrepentimiento: ["Botón de arrepentimiento", `<p>Si compraste a distancia, podés arrepentirte dentro de los <b>10 días corridos</b> desde que recibiste la prenda, sin costo ni necesidad de dar motivos (Ley 24.240, art. 34 y Res. 424/2020).</p><p>La prenda debe estar sin uso, con etiquetas y en su estado original. Te devolvemos el dinero por el mismo medio de pago.</p><a class="btn btn-wa btn-block" href="${wa}?text=${encodeURIComponent("Hola! Quiero ejercer mi derecho de arrepentimiento. Nombre: \nPedido: ")}" target="_blank" rel="noopener">Quiero arrepentirme de mi compra</a>`]
+    };
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-legal]"); if (!b) return;
+    const d = legalDocs()[b.dataset.legal]; if (!d) return;
+    $("#legalTitle").textContent = d[0]; $("#legalBody").innerHTML = d[1]; $("#legalBody").scrollTop = 0;
+    openSheet($("#legalSheet"));
+  });
 
   /* ---------- eventos globales ---------- */
   $("#openCart").addEventListener("click", () => { renderCart(); openSheet($("#cartSheet")); });
@@ -418,6 +533,10 @@
     applyProof(s.proof, s.instagram);
     const num = Store.normalizeWa(s.whatsapp);
     $("#footWa").href = `https://wa.me/${num}`;
+    document.querySelectorAll("[data-wa]").forEach((a) => (a.href = `https://wa.me/${num}`));
+    $("#footYear").textContent = new Date().getFullYear();
+    const ow = [s.legalName, s.cuit ? "CUIT " + s.cuit : "", s.contactEmail].filter(Boolean).join(" · ");
+    $("#footOwner").hidden = !ow; $("#footOwner").textContent = ow;
     $("#footIg").href = `https://instagram.com/${String(s.instagram).replace("@", "")}`;
     $("#menuWa").href = $("#footWa").href; $("#menuIg").href = $("#footIg").href;
     reconcileCart(); saveCart();

@@ -206,12 +206,12 @@
     const nSlides = typeof slides !== "undefined" ? slides.length : 0;
     const nProof = typeof proof !== "undefined" ? proof.items.length : 0;
     const waOk = Store.normalizeWa(s.whatsapp || "").length >= 12;
-    const ship = Number(s.shippingSantaFe) > 0 ? money(s.shippingSantaFe) : "A coordinar";
+    const ship = s.transferInfo ? "Alias OK" : "Falta alias";
     const K = [
       ["ban", "dark", "Banners", nSlides ? `${nSlides} ${nSlides === 1 ? "activo" : "activos"}` : "Ninguno"],
       ["cli", "", "Clientes", nProof ? `${nProof} ${nProof === 1 ? "foto" : "fotos"}` : "Sin fotos"],
       ["wa", "", "WhatsApp", waOk ? 'Conectado <span class="ok-pill">OK</span>' : '<span class="warn-pill">Revisar</span>'],
-      ["env", "red", "Envío Santa Fe", ship]
+      ["env", "red", "Alias de pago", ship]
     ];
     $("#setKpis").innerHTML = K.map(([k, c, l, v]) => `<button type="button" class="kpi ${c}" data-openset="${k}"><small>${l}</small><b>${v}</b></button>`).join("");
   }
@@ -229,7 +229,7 @@
   function fillSettings() {
     const s = S.settings;
     $("#sWa").value = s.whatsapp; $("#sIg").value = s.instagram; $("#sAnn").value = s.announcement;
-    $("#sShipSF").value = s.shippingSantaFe; $("#sShipOther").value = s.shippingOther; $("#sTransfer").value = s.transferInfo;
+    $("#sShipSF").value = s.shippingSantaFe; $("#sShipOther").value = s.shippingOther; $("#sTransfer").value = s.transferInfo; $("#sLegal").value = s.legalName || ""; $("#sCuit").value = s.cuit || ""; $("#sMail").value = s.contactEmail || "";
     $("#shareLink").textContent = new URL("index.html", location.href).href.replace(/index\.html$/, "");
     fillBanner(s.banner);
     slides = (s.slides || []).map((x) => ({ ...x }));
@@ -381,7 +381,7 @@
     if (wa.length < 12) { openSet("wa"); return toast("Revisá el número de WhatsApp", true); }
     $("#sWa").value = wa;
     const next = { ...S.settings, whatsapp: wa, instagram: $("#sIg").value.trim().replace("@", ""), announcement: $("#sAnn").value.trim(),
-      shippingSantaFe: parseInt($("#sShipSF").value.replace(/\D/g, "") || "0", 10), shippingOther: parseInt($("#sShipOther").value.replace(/\D/g, "") || "0", 10), transferInfo: $("#sTransfer").value.trim(), banner: readBanner(), slides: slides.filter((x) => x.image) };
+      shippingSantaFe: parseInt($("#sShipSF").value.replace(/\D/g, "") || "0", 10), shippingOther: parseInt($("#sShipOther").value.replace(/\D/g, "") || "0", 10), transferInfo: $("#sTransfer").value.trim(), legalName: $("#sLegal").value.trim(), cuit: $("#sCuit").value.trim(), contactEmail: $("#sMail").value.trim(), banner: readBanner(), slides: slides.filter((x) => x.image) };
     try { await Store.saveSettings(next); S.settings = next; renderOverview(); closeSheet(); toast("Ajustes guardados ✔"); }
     catch (err) { toast("No se pudo guardar", true); }
   }
